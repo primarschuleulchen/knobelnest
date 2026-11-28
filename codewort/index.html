@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Codewort-Antworten – Klassenkiste</title>
+<link rel="stylesheet" href="../schriften/schriften.css">
+<style>
+/* Layout: links die Regeln (Werkbank), rechts ein Handy, das zeigt, was passiert; darunter die Einrichtung in Schritten */
+:root{
+  --bg:#f6f3fb; --card:#ffffff; --ink:#2b2540; --soft:#6d6585; --line:#e4def0;
+  --gold:#c9962b; --gold-soft:#f7ecd2; --plum:#6a4fb3; --plum-soft:#ece6f8;
+  --ok:#2f8a57; --ok-soft:#dff1e6; --warn:#a86a12; --warn-soft:#fbefd9; --bad:#b23a48;
+  --phone:#111018; --bubble:#efedf5; --me:#7a5cd6; --me-ink:#fff;
+  --f-hand:"Patrick Hand","Comic Sans MS",cursive; --f-body:"Nunito",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#16131f; --card:#211d2d; --ink:#ece8f6; --soft:#a39cb8; --line:#352f45;
+  --gold:#e0b558; --gold-soft:#3a3020; --plum:#b39cf2; --plum-soft:#2e2643;
+  --ok:#6fcf97; --ok-soft:#1f3a2b; --warn:#e7b25e; --warn-soft:#3a2d18; --bad:#ef8592;
+  --phone:#000; --bubble:#2a2638; --me:#7a5cd6; --me-ink:#fff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16131f; --card:#211d2d; --ink:#ece8f6; --soft:#a39cb8; --line:#352f45;
+  --gold:#e0b558; --gold-soft:#3a3020; --plum:#b39cf2; --plum-soft:#2e2643;
+  --ok:#6fcf97; --ok-soft:#1f3a2b; --warn:#e7b25e; --warn-soft:#3a2d18; --bad:#ef8592;
+  --phone:#000; --bubble:#2a2638; --me:#7a5cd6; --me-ink:#fff; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-hand);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:2.3rem;line-height:1.1}
+h2{font-size:1.6rem}
+h3{font-size:1.25rem}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.top p{margin:4px 0 0;color:var(--soft);max-width:60ch}
+.spark{color:var(--gold)}
+.status{display:flex;align-items:center;gap:10px;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.9rem}
+.status i{width:10px;height:10px;border-radius:50%;background:var(--warn);display:inline-block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rules{display:flex;flex-direction:column;gap:14px}
+.rule{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.rule.off{opacity:.6}
+.rule.hit{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.rule-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.code{font-family:var(--f-hand);font-size:1.3rem;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--gold);background:var(--gold-soft);color:var(--ink);border-radius:10px;padding:2px 12px;width:11ch;min-width:0}
+.spacer{flex:1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--soft);letter-spacing:.04em;text-transform:uppercase;min-width:0}
+input[type=text],input[type=url],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;text-transform:none;letter-spacing:0;font-weight:400}
+textarea{resize:vertical;min-height:64px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.hint{font-size:.82rem;color:var(--soft);margin:0}
+button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;font-weight:600}
+button:hover{border-color:var(--plum)}
+.btn-main{background:var(--plum);color:#fff;border-color:var(--plum)}
+[data-theme="dark"] .btn-main{color:#16131f}
+.btn-del{color:var(--bad)}
+.btn-del.sure{background:var(--bad);color:#fff;border-color:var(--bad)}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer}
+.sw input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--ok)}
+.sw input:checked::after{left:19px}
+.chip{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--plum-soft);color:var(--plum)}
+/* Handy */
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:900px){.side{position:static}}
+.phone{background:var(--phone);border-radius:34px;padding:12px;box-shadow:0 10px 30px rgba(40,20,80,.18)}
+.screen{background:var(--card);border-radius:24px;overflow:hidden;min-height:440px;display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:0;background:none;padding:10px;font-size:.85rem;color:var(--soft);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.view{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1}
+.post{height:120px;border-radius:12px;background:linear-gradient(135deg,var(--gold-soft),var(--plum-soft));display:flex;align-items:center;justify-content:center;font-family:var(--f-hand);font-size:1.3rem;color:var(--soft);text-align:center;padding:10px}
+.cmt{display:flex;gap:8px;font-size:.88rem}
+.av{width:28px;height:28px;border-radius:50%;flex:none;background:var(--plum-soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;color:var(--plum)}
+.av.me{background:var(--gold-soft);color:var(--gold)}
+.cmt b{margin-right:4px}
+.cmt.reply{margin-left:36px}
+.dm{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:85%;padding:9px 13px;border-radius:18px;background:var(--bubble);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub .lk{display:block;margin-top:8px;padding:7px;border-radius:10px;background:var(--card);text-align:center;font-weight:700;color:var(--plum)}
+.dm-who{font-size:.78rem;color:var(--soft);text-align:center}
+.empty{color:var(--soft);font-size:.88rem;text-align:center;margin:auto 0;padding:20px}
+.tester{display:flex;gap:8px}
+.tester input{flex:1;min-width:0}
+.result{font-size:.88rem;border-radius:12px;padding:10px 12px}
+.result.yes{background:var(--ok-soft);color:var(--ok)}
+.result.warn{background:var(--warn-soft);color:var(--warn)}
+.result.no{background:var(--bubble);color:var(--soft)}
+.chip.gold{background:var(--gold-soft);color:var(--gold)}
+.vars{display:flex;flex-direction:column;gap:8px}
+.vars-head{display:flex;align-items:center;gap:8px}
+.vl{font-size:.78rem;font-weight:700;color:var(--soft);letter-spacing:.04em;text-transform:uppercase}
+.var{display:grid;grid-template-columns:26px minmax(0,1fr) 30px;gap:8px;align-items:start}
+.vn{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--f-hand);color:var(--soft);margin-top:6px}
+.var.cur .vn{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
+.var textarea{min-height:52px}
+.vx{width:30px;height:30px;padding:0;margin-top:4px;color:var(--soft)}
+.vadd{align-self:flex-start;margin-left:34px;font-size:.85rem;padding:4px 12px;border-style:dashed}
+.folbox{display:flex;flex-direction:column;gap:8px;background:var(--plum-soft);border-radius:12px;padding:12px}
+.bub button.lk{width:100%;border:0;font:inherit;font-weight:700;cursor:pointer}
+.bub.mine{align-self:flex-end;background:var(--me);color:var(--me-ink)}
+/* Verlauf */
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+.pill{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 9px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.wait{background:var(--warn-soft);color:var(--warn)}
+/* Einrichtung */
+.setup{margin-top:28px}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 16px 58px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);font-family:var(--f-hand);font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.steps p{margin:4px 0 0;font-size:.9rem;color:var(--soft)}
+.who{display:inline-block;margin-top:8px;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px}
+.who.du{background:var(--gold-soft);color:var(--gold)}
+.who.ich{background:var(--plum-soft);color:var(--plum)}
+.note{margin-top:18px;font-size:.88rem;color:var(--soft);max-width:75ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.back{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;box-shadow:0 4px 14px rgba(63,40,120,.15);margin-bottom:14px}
+.back img{width:30px;height:30px}
+.status.ok{background:var(--ok-soft);color:var(--ok)}.status.ok i{background:var(--ok)}
+.status.bad{background:var(--bad);color:#fff}.status.bad i{background:#fff}
+.saved{font-size:.85rem;color:var(--soft)}
+.login{max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+.copy{display:flex;gap:8px;align-items:center;margin-top:6px}
+.copy code{flex:1;min-width:0;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem}
+.pill.err{background:var(--bad);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../#/">← <img src="../bilder/eule.webp" alt=""></a>
+  <div id="login" class="panel login" hidden>
+    <h2>Anmelden</h2>
+    <p class="hint">Mit deinem Konto der Klassenkiste (nur Admin).</p>
+    <input type="text" id="em" placeholder="E-Mail" autocomplete="username">
+    <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+    <button class="btn-main" id="loginGo">Anmelden</button>
+    <p class="hint" id="loginMsg"></p>
+  </div>
+  <div id="app" hidden>
+  <header class="top">
+    <div>
+      <h1><span class="spark">✦</span> Codewort-Antworten</h1>
+      <p>Schreibt jemand unter deinen Beitrag ein Codewort, bekommt die Person automatisch eine Nachricht. Unter dem Kommentar erscheint eine kurze öffentliche Antwort.</p>
+    </div>
+    <div><div class="status" id="status"><i></i> Noch keine Kommentare angekommen</div><div class="saved" id="saved" style="text-align:right;margin-top:6px"></div></div>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="h-regeln">
+      <div class="panel-head">
+        <h2 id="h-regeln">Deine Codewörter</h2>
+        <button class="btn-main" id="add">+ Neues Codewort</button>
+      </div>
+      <div class="rules" id="rules"></div>
+      <p class="hint" style="margin-top:12px">Gross- und Kleinschreibung spielt keine Rolle. «spiel», «SPIEL!» und «Spiel 🙏» lösen alle das Codewort «SPIEL» aus. Die Variante, die zuletzt verschickt wurde, ist golden markiert.</p>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>Ausprobieren</h3>
+        <p class="hint">Schreib einen Kommentar, wie ihn jemand unter deinen Beitrag setzen würde.</p>
+        <div class="tester" style="margin-top:10px">
+          <input type="text" id="tst" value="Ich hätte gern das SPIEL 😍" aria-label="Test-Kommentar">
+          <button id="go">Senden</button>
+        </div>
+        <label class="sw" style="margin-top:10px"><input type="checkbox" id="folgt"> Test-Person folgt mir</label>
+        <div id="res" class="result no" style="margin-top:10px" hidden></div>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <div class="tabs" role="tablist">
+            <button role="tab" id="t-post" aria-selected="true">Beitrag</button>
+            <button role="tab" id="t-dm" aria-selected="false">Nachricht</button>
+          </div>
+          <div class="view" id="v-post">
+            <div class="post">Dein Beitrag<br>«Gratis: Rechenspiel für die 3. Klasse»</div>
+            <div id="cmts"></div>
+          </div>
+          <div class="view" id="v-dm" hidden>
+            <div class="dm" id="dm"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel" style="margin-top:24px" aria-labelledby="h-log">
+    <div class="panel-head">
+      <h2 id="h-log">Letzte Antworten</h2>
+      <button id="reload">↻ Neu laden</button>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Zeit</th><th>Von</th><th>Kommentar</th><th>Codewort</th><th>Nachricht</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:10px">Hier stehen die Antworten der letzten 30 Tage. Ausprobier-Kommentare (rechts) erscheinen nur hier auf der Seite und schicken nichts.</p>
+  </section>
+
+  <section class="setup panel" aria-labelledby="h-setup" style="margin-top:24px">
+    <h2 id="h-setup">Verbindung mit Instagram</h2>
+    <p class="hint">Diese Adresse kommt bei Meta unter «Webhooks konfigurieren» ins Feld «Callback-URL».</p>
+    <div class="copy"><code id="hookUrl"></code><button id="copyHook">Kopieren</button></div>
+    <p class="note">Regeln von Instagram: Pro Kommentar darf man eine automatische Nachricht schicken, innerhalb von 7 Tagen. Weitere Nachrichten gehen erst, wenn die Person zurückschreibt. Ob jemand dir folgt, verrät Instagram erst, wenn die Person in der Nachricht auf einen Knopf getippt hat. Darum der Knopf «Ich folge dir ✓».</p>
+  </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
+<script src="../config.js?v=222"></script>
+<script>
+(function(){
+  var C=window.KN_CONFIG, sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  var START=[
+    {id:'a',on:true,code:'SPIEL',
+     dms:['Hallo {name}! 🦉 Schön, dass du dich für das Rechenspiel interessierst. Hier kannst du es gratis herunterladen:',
+          'Hoi {name}! Hier ist das Rechenspiel für dich. Viel Spass damit in deiner Klasse ✦',
+          'Liebe/r {name}, danke für deinen Kommentar! Hier kommt das versprochene Rechenspiel:'],
+     lt:'Zum Rechenspiel',lu:'https://klassenkiste.primarschuleulchen.com/',
+     pubs:['Schau in deine Nachrichten 💌','Ist unterwegs! ✦','Hab dir geschrieben 🦉'],
+     fol:true,nf:'Hoi {name}! Das Rechenspiel ist nur für meine Follower. Folge mir kurz und tippe dann auf den Knopf, dann kommt der Link sofort 🦉',
+     wo:'alle',post:'',n:0,m:0},
+    {id:'b',on:true,code:'KISTE',
+     dms:['Hallo {name}! In der Klassenkiste findest du Tagesfolie, Pinnwand, Live-Quiz und viele Lernspiele. Hier erfährst du mehr:'],
+     lt:'Klassenkiste ansehen',lu:'https://klassenkiste.primarschuleulchen.com/',
+     pubs:['Ich habe dir geschrieben 💌'],fol:false,nf:'',wo:'eins',post:'https://www.instagram.com/p/…',n:0,m:0}
+  ];
+  var R=[], saveT=null, savedEl=document.getElementById('saved');
+  function save(){
+    savedEl.textContent='Wird gespeichert …';
+    clearTimeout(saveT);
+    saveT=setTimeout(async function(){
+      var clean=R.map(function(r){var o={};['id','on','code','dms','lt','lu','pubs','fol','nf','wo','post'].forEach(function(k){o[k]=r[k]});return o});
+      var res=await sb.from('cw_daten').upsert({doc:'regeln',data:{list:clean},updated_at:new Date().toISOString()});
+      savedEl.textContent=res.error?'Nicht gespeichert: '+res.error.message:'✓ In der Klassenkiste gespeichert';
+    },700);
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+  var hit=null,lastV={};
+
+  function varList(r,k,label,ph){
+    var arr=r[k];
+    return '<div class="vars"><div class="vars-head"><span class="vl">'+label+'</span><span class="chip">'+arr.length+(arr.length===1?' Variante':' Varianten')+'</span></div>'+
+      arr.map(function(t,i){
+        var cur=lastV[r.id+k]===i;
+        return '<div class="var'+(cur?' cur':'')+'"><span class="vn">'+(i+1)+'</span>'+
+          '<textarea id="'+k+'-'+r.id+'-'+i+'" data-k="'+k+'" data-i="'+i+'" placeholder="'+ph+'" aria-label="'+label+', Variante '+(i+1)+'">'+esc(t)+'</textarea>'+
+          (arr.length>1?'<button class="vx" data-vdel="'+k+'" data-i="'+i+'" aria-label="Variante entfernen">×</button>':'<span></span>')+'</div>';
+      }).join('')+
+      '<button class="vadd" data-vadd="'+k+'">+ Variante</button></div>';
+  }
+
+  function ruleHTML(r){
+    return '<div class="rule'+(r.on?'':' off')+(hit===r.id?' hit':'')+'" data-id="'+r.id+'">'+
+      '<div class="rule-top"><input class="code" type="text" id="c-'+r.id+'" data-k="code" value="'+esc(r.code)+'" aria-label="Codewort" placeholder="WORT">'+
+      '<span class="chip">'+(r.wo==='alle'?'alle Beiträge':'ein Beitrag')+'</span>'+
+      (r.fol?'<span class="chip gold">nur Follower</span>':'')+'<span class="spacer"></span>'+
+      '<label class="sw"><input type="checkbox" id="o-'+r.id+'" data-k="on"'+(r.on?' checked':'')+'> '+(r.on?'aktiv':'pausiert')+'</label>'+
+      '<button class="btn-del" data-del="'+r.id+'">Löschen</button></div>'+
+      varList(r,'dms','Nachricht an die Person','Hallo {name}! …')+
+      '<div class="two"><label class="f">Knopf-Text<input type="text" id="lt-'+r.id+'" data-k="lt" value="'+esc(r.lt)+'" placeholder="leer = kein Knopf"></label>'+
+      '<label class="f">Link<input type="url" id="lu-'+r.id+'" data-k="lu" value="'+esc(r.lu)+'" placeholder="https://…"></label></div>'+
+      varList(r,'pubs','Öffentliche Antwort unter dem Kommentar','Schau in deine Nachrichten 💌')+
+      '<p class="hint">Die Varianten kommen abwechselnd dran: zuerst 1, dann 2, dann 3, dann wieder 1. {name} wird durch den Instagram-Namen ersetzt.</p>'+
+      '<div class="folbox"><label class="sw"><input type="checkbox" id="fo-'+r.id+'" data-k="fol"'+(r.fol?' checked':'')+'> Link nur für Follower</label>'+
+      (r.fol?'<label class="f">Nachricht für alle, die dir noch nicht folgen<textarea id="nf-'+r.id+'" data-k="nf">'+esc(r.nf)+'</textarea></label>'+
+        '<p class="hint">Die Person bekommt zuerst diese Nachricht mit dem Knopf «Ich folge dir ✓». Tippt sie darauf, prüft das Tool, ob sie dir wirklich folgt. Erst dann kommt der Link.</p>':'')+
+      '</div>'+
+      '<div class="two"><label class="f">Gilt für<select id="w-'+r.id+'" data-k="wo"><option value="alle"'+(r.wo==='alle'?' selected':'')+'>alle meine Beiträge</option><option value="eins"'+(r.wo==='eins'?' selected':'')+'>nur einen Beitrag</option></select></label>'+
+      (r.wo==='eins'?'<label class="f">Link zum Beitrag<input type="url" id="pl-'+r.id+'" data-k="post" value="'+esc(r.post)+'" placeholder="https://www.instagram.com/p/…"></label>':'<span></span>')+
+      '</div></div>';
+  }
+  var box=document.getElementById('rules');
+  function render(){box.innerHTML=R.length?R.map(ruleHTML).join(''):'<p class="hint">Noch keine Codewörter. Tippe auf «+ Neues Codewort».</p>'}
+  function find(el){var d=el.closest('.rule');return d&&R.filter(function(r){return r.id===d.dataset.id})[0]}
+  box.addEventListener('input',function(e){
+    var k=e.target.dataset.k,r=find(e.target);if(!k||!r)return;
+    if(k==='on'||k==='fol'){r[k]=e.target.checked;save();render();return}
+    if(e.target.dataset.i!=null){r[k][+e.target.dataset.i]=e.target.value;save();return}
+    r[k]=e.target.value; if(k==='code'){r.code=r.code.toUpperCase().replace(/\s+/g,'');e.target.value=r.code}
+    save(); if(k==='wo')render();
+  });
+  var sure=null;
+  box.addEventListener('click',function(e){
+    var r=find(e.target);
+    var a=e.target.closest('[data-vadd]');
+    if(a&&r){var k=a.dataset.vadd;r[k].push('');save();render();
+      var ts=box.querySelectorAll('[data-id="'+r.id+'"] textarea[data-k="'+k+'"]');ts[ts.length-1].focus();return}
+    var x=e.target.closest('[data-vdel]');
+    if(x&&r){r[x.dataset.vdel].splice(+x.dataset.i,1);save();render();return}
+    var b=e.target.closest('[data-del]');if(!b)return;
+    if(sure===b.dataset.del){R=R.filter(function(q){return q.id!==sure});sure=null;save();render();return}
+    sure=b.dataset.del;b.classList.add('sure');b.textContent='Wirklich löschen?';
+    setTimeout(function(){if(sure===b.dataset.del){sure=null;b.classList.remove('sure');b.textContent='Löschen'}},3000);
+  });
+  document.getElementById('add').onclick=function(){
+    R.unshift({id:'r'+Date.now(),on:true,code:'',dms:['Hallo {name}! '],lt:'',lu:'',pubs:['Schau in deine Nachrichten 💌'],fol:false,
+      nf:'Hoi {name}! Folge mir kurz und tippe dann auf den Knopf, dann kommt der Link sofort 🦉',wo:'alle',post:'',n:0,m:0});
+    save();render();var c=box.querySelector('.code');if(c)c.focus();
+  };
+
+  // Handy-Vorschau
+  var tP=document.getElementById('t-post'),tD=document.getElementById('t-dm'),vP=document.getElementById('v-post'),vD=document.getElementById('v-dm');
+  function tab(dm){tP.setAttribute('aria-selected',!dm);tD.setAttribute('aria-selected',dm);vP.hidden=dm;vD.hidden=!dm}
+  tP.onclick=function(){tab(false)};tD.onclick=function(){tab(true)};
+
+  var LOG=[], TESTS=[];
+  function zeit(iso){var d=new Date(iso),h=new Date();var t=d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+    return d.toDateString()===h.toDateString()?'heute '+t:d.toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})+' '+t}
+  async function loadLog(){
+    var r=await sb.from('cw_log').select('*').order('at',{ascending:false}).limit(200);
+    LOG=(r.data||[]).map(function(l){return {t:zeit(l.at),von:l.von||'',k:l.kommentar||'',c:l.code||'',s:l.status||'',info:l.info||''}});
+    renderLog();
+    var st=await sb.from('cw_daten').select('data').eq('doc','status').maybeSingle();
+    var s=st.data&&st.data.data, el=document.getElementById('status');
+    if(s&&s.fehler){el.className='status bad';el.innerHTML='<i></i> Problem: '+esc(s.fehler)}
+    else if(s&&s.letzt){el.className='status ok';el.innerHTML='<i></i> Verbunden · zuletzt '+esc(zeit(s.letzt))}
+  }
+  var PILL={ok:'<span class="pill ok">Link geschickt</span>',fol:'<span class="pill wait">wartet aufs Folgen</span>',none:'<span class="pill">kein Codewort</span>',neu:'<span class="pill wait">wird geschickt</span>',fehler:'<span class="pill err">Fehler</span>'};
+  function renderLog(){
+    var all=TESTS.concat(LOG);
+    document.getElementById('log').innerHTML=all.length?all.map(function(l){
+      return '<tr><td>'+esc(l.t)+'</td><td>'+esc(l.von)+'</td><td>'+esc(l.k)+'</td><td><b>'+esc(l.c||'–')+'</b></td><td>'+(PILL[l.s]||esc(l.s))+(l.info?'<div class="hint">'+esc(l.info)+'</div>':'')+'</td></tr>';
+    }).join(''):'<tr><td colspan="5" class="hint">Noch keine Antworten.</td></tr>';
+  }
+
+  var name='Lena',cur=null,curLog=null;
+  function pick(r,k,ck){
+    var arr=r[k].filter(function(s){return s.trim()});if(!arr.length)return '';
+    var i=(r[ck]||0)%arr.length;r[ck]=(r[ck]||0)+1;lastV[r.id+k]=r[k].indexOf(arr[i]);return arr[i];
+  }
+  function fill(s){return esc(s.replace(/\{name\}/g,name))}
+  function linkBubble(r){
+    return '<div class="bub">'+fill(pick(r,'dms','n'))+(r.lt&&r.lu?'<a class="lk" href="'+esc(r.lu)+'" target="_blank" rel="noopener">'+esc(r.lt)+'</a>':'')+'</div>';
+  }
+  var dm=document.getElementById('dm'),res=document.getElementById('res');
+  function test(){
+    var txt=document.getElementById('tst').value.trim();if(!txt)return;
+    var folgt=document.getElementById('folgt').checked;
+    var words=norm(txt).split(' ');
+    var r=R.filter(function(x){return x.on&&x.code&&words.indexOf(norm(x.code))>=0})[0];
+    hit=r?r.id:null;cur=r;
+    var cm='<div class="cmt"><div class="av">LE</div><div><b>lehrerin.lena</b>'+esc(txt)+'</div></div>';
+    res.hidden=false;
+    if(r){
+      var pub=pick(r,'pubs','m');
+      if(pub)cm+='<div class="cmt reply"><div class="av me">DU</div><div><b>du</b>@lehrerin.lena '+fill(pub)+'</div></div>';
+      var head='<div class="dm-who">Nachricht an lehrerin.lena</div>';
+      if(r.fol&&!folgt){
+        dm.innerHTML=head+'<div class="bub">'+fill(r.nf)+'<button class="lk" id="ifolge">Ich folge dir ✓</button></div>';
+        res.className='result warn';res.textContent='Codewort «'+r.code+'» erkannt. Lena folgt dir noch nicht: Sie bekommt zuerst die Follower-Nachricht. Tipp im Handy auf «Ich folge dir ✓».';
+        curLog={t:'gerade eben',von:'@lehrerin.lena (Test)',k:txt,c:r.code,s:'fol'};
+      }else{
+        dm.innerHTML=head+linkBubble(r);
+        res.className='result yes';res.textContent='✓ Codewort «'+r.code+'» erkannt'+(r.fol?', Lena folgt dir':'')+'. Die Nachricht ist im Reiter «Nachricht».';
+        curLog={t:'gerade eben',von:'@lehrerin.lena (Test)',k:txt,c:r.code,s:'ok'};
+      }
+    }else{
+      dm.innerHTML='<div class="empty">Keine Nachricht. Im Kommentar steht kein aktives Codewort.</div>';
+      res.className='result no';res.textContent='Kein Codewort gefunden. Das Tool macht nichts.';
+      curLog={t:'gerade eben',von:'@lehrerin.lena (Test)',k:txt,c:'',s:'none'};
+    }
+    TESTS.unshift(curLog);render();
+    document.getElementById('cmts').innerHTML=cm;
+    renderLog();
+  }
+  dm.addEventListener('click',function(e){
+    if(e.target.id!=='ifolge'||!cur)return;
+    var folgt=document.getElementById('folgt').checked;
+    e.target.outerHTML='';
+    dm.insertAdjacentHTML('beforeend','<div class="bub mine">Ich folge dir ✓</div>');
+    if(folgt){
+      dm.insertAdjacentHTML('beforeend',linkBubble(cur));
+      res.className='result yes';res.textContent='✓ Das Tool hat geprüft: Lena folgt dir jetzt. Der Link ist geschickt.';
+      if(curLog){curLog.s='ok';renderLog()}render();
+    }else{
+      dm.insertAdjacentHTML('beforeend','<div class="bub">Hmm, ich sehe dich noch nicht bei meinen Followern 🦉 Folge mir und tippe dann nochmals.<button class="lk" id="ifolge">Ich folge dir ✓</button></div>');
+      res.className='result warn';res.textContent='Lena folgt dir immer noch nicht. Setz oben das Häkchen «Folgt mir» und tipp im Handy nochmals.';
+    }
+  });
+  document.getElementById('go').onclick=test;
+  document.getElementById('tst').addEventListener('keydown',function(e){if(e.key==='Enter')test()});
+  document.getElementById('cmts').innerHTML='<div class="empty">Noch keine Kommentare. Probier oben einen aus.</div>';
+  document.getElementById('dm').innerHTML='<div class="empty">Hier erscheint die Nachricht, die das Tool verschicken würde.</div>';
+  document.getElementById('reload').onclick=loadLog;
+  var hook=C.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/instagram-codewort';
+  document.getElementById('hookUrl').textContent=hook;
+  document.getElementById('copyHook').onclick=function(){var b=this;
+    navigator.clipboard.writeText(hook).then(function(){b.textContent='✓ Kopiert'},function(){var s=window.getSelection(),r=document.createRange();r.selectNodeContents(document.getElementById('hookUrl'));s.removeAllRanges();s.addRange(r)})};
+  async function start(){
+    var s=(await sb.auth.getSession()).data.session;
+    if(!s){document.getElementById('login').hidden=false;document.getElementById('app').hidden=true;return}
+    var p=await sb.from('profiles').select('is_admin').eq('id',s.user.id).maybeSingle();
+    if(!p.data||!p.data.is_admin){document.getElementById('login').hidden=false;document.getElementById('loginMsg').textContent='Diese Seite ist nur für den Admin.';return}
+    document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
+    var d=await sb.from('cw_daten').select('data').eq('doc','regeln').maybeSingle();
+    if(d.error){savedEl.textContent='Datenbank noch nicht bereit (SQL Version 32 ausführen).';R=JSON.parse(JSON.stringify(START));render();return}
+    R=(d.data&&d.data.data&&d.data.data.list)||[];
+    if(!d.data){R=JSON.parse(JSON.stringify(START));save()}
+    render();loadLog();
+  }
+  document.getElementById('loginGo').onclick=async function(){
+    var m=document.getElementById('loginMsg');m.textContent='…';
+    var r=await sb.auth.signInWithPassword({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value});
+    if(r.error){m.textContent='Anmelden hat nicht geklappt.';return}
+    m.textContent='';start();
+  };
+  start();
+})();
+</script>
+</body>
+</html>
