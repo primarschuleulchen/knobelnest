@@ -13,11 +13,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:960px;margin:0 auto;padding-block:18px 48px;display:flex;flex-direction:column;gap:18px}
 .kopf{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.eule{flex:none;width:104px;height:104px;border-radius:50%;border:3px solid var(--gold);box-shadow:inset 0 0 0 5px #fff,var(--sch);background:#fff;overflow:hidden}
+.eule{flex:none;width:104px;height:104px;border-radius:50%;box-shadow:var(--sch);overflow:hidden}
 .eule img{width:100%;height:100%;object-fit:cover;display:block}
 .kopf .tx{min-width:0;flex:1}
 h1{font-size:clamp(36px,6.5vw,54px);margin:0;font-weight:400;line-height:1;text-wrap:balance}
-h1::after{content:" ✦";color:var(--gold);font-size:.5em;vertical-align:super}
+h1::after{content:none;color:var(--gold);font-size:.5em;vertical-align:super}
 h2{font-size:clamp(28px,5vw,40px);margin:0;font-weight:400;line-height:1.05;text-wrap:balance}
 .unter{color:var(--soft);font-size:19px;margin-top:6px}
 .deko{color:var(--gold);letter-spacing:.35em;font-size:14px;text-align:center}
