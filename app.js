@@ -297,7 +297,7 @@
   var ZR_VER = '1';
   var VK_VER = '36'; // Vokabelkiste (vokabelkiste/index.html)
   var GD_VER = '2'; // Gedächtniskiste (gedaechtnis/, gebaut mit werkstatt/spiele/gedaechtnis/bauen.py)
-  var RO_VER = '1'; // Rechenoperationen (rechenoperationen/, gebaut mit werkstatt/spiele/rechenoperationen/bauen.py)
+  var RO_VER = '2'; // Rechenoperationen (rechenoperationen/, gebaut mit werkstatt/spiele/rechenoperationen/bauen.py)
   var KS_VER = '38'; // Knobelspiele (knobelspiele/, gebaut mit werkstatt/spiele/knobelspiele/bauen.py)
   var EN_VER = '19'; // Englisch-Spiele (englisch/, gebaut mit werkstatt/spiele/englisch/bauen.py)
   var PL = null;
@@ -4165,7 +4165,7 @@
   // Ohne Eintrag zeigt die Karte das Bild des Fachs.
   var SPIEL_BILD = { 'zeit & uhr': 'zeit-und-uhr', 'nomen': 'nomen' };
   // Bilder für ganze Themen (Ordner), z. B. alle Spiele im 1×1
-  function themaBild(t) { return /^\s*(1\s*[x×*·]\s*1|einmaleins)\b/i.test(thTeile(t).name) ? 'einmaleins' : ''; }
+  function themaBild(t) { var n = thTeile(t).name; return /^\s*(1\s*[x×*·]\s*1|einmaleins)\b/i.test(n) ? 'einmaleins' : /^\s*rechenoperationen\s*$/i.test(n) ? 'rechenoperationen' : ''; }
   function spielBild(g) {
     var k = g && (SPIEL_BILD[String(g.title || '').trim().toLowerCase()] || (/zeitreise/i.test(g.title || '') ? 'zeitreise' : '') || themen(g).map(themaBild).filter(Boolean)[0]);
     return k ? '<span class="kk-ic kk-fbild"><img src="bilder/spiele/' + k + '.webp" alt="" draggable="false"></span>' : '';
@@ -4194,10 +4194,10 @@
         '<button class="kk-los" data-a="kThema" data-t="' + h(k) + '">Öffnen</button></article>';
     }).join('') + '</div></div>', 'Zurück');
   };
-  // Rechenoperationen (Mathe 5.5): Übersicht wie im Spiel selbst und in der Eulenkiste (Kacheln mit Zeichen, Anforderungen, Filter)
+  // Rechenoperationen (Mathe): Übersicht wie im Spiel selbst und in der Eulenkiste (Kacheln mit Zeichen, Anforderungen, Filter)
   var RO_KACHEL = {
-    'im kopf': ['45 + 8', '#dcf0fd', 'g'], 'halbschriftlich': ['→ 500', '#fbf3dc', 'ge'], 'schriftlich': ['+ − × :', '#e9f1e3', 'ge'],
-    'flexibel rechnen': ['× 99', '#efe7f7', 'ge'], 'fachwörter': ['Summe', '#fcefed', 'e'], 'merkblätter': ['Merk-<br>blatt', '#fff', '']
+    'im kopf': ['45 + 8', '#dcf0fd', 'g'], 'halbschriftlich': ['→ 500', '#fbf3dc', 'ge'], 'schriftlich': ['+ − · :', '#e9f1e3', 'ge'],
+    'flexibel rechnen': ['· 99', '#efe7f7', 'ge'], 'fachwörter': ['Summe', '#fcefed', 'e'], 'merkblätter': ['Merk-<br>blatt', '#fff', '']
   };
   var RO_REIHE = ['im kopf', 'halbschriftlich', 'schriftlich', 'flexibel rechnen', 'fachwörter', 'merkblätter'];
   function roKey(g) { return String(g.title || '').trim().toLowerCase(); }
@@ -4207,8 +4207,8 @@
       .filter(function (g) { var x = RO_KACHEL[roKey(g)]; return !f || !x || !x[2] || x[2].indexOf(f) >= 0; });
     var chip = function (c) { return '<span class="ro-anf">' + (c.indexOf('g') >= 0 ? '<span class="ro-lz g">Grundanforderungen</span>' : '') + (c.indexOf('e') >= 0 ? '<span class="ro-lz e">erweiterte Anforderungen</span>' : '') + '</span>'; };
     return K.shell('<div class="ro">' +
-      '<div class="ro-kopf"><span class="ro-eule"><img src="bilder/eule.webp" alt="" draggable="false"></span><div><h1>Rechenoperationen</h1>' +
-      '<p>Addieren und Subtrahieren · Multiplizieren · Dividieren · Flexibel rechnen</p></div></div><div class="ro-deko">✦ ✧ ✦</div>' +
+      '<div class="ro-kopf"><span class="ro-eule"><img src="bilder/spiele/rechenoperationen.webp" alt="" draggable="false"></span><div><h1>Rechenoperationen</h1>' +
+      '<p>Addieren und Subtrahieren · Multiplizieren · Dividieren · Flexibel rechnen</p></div></div>' +
       '<div class="ro-filter" role="group" aria-label="Anforderungen"><span>Zeigen:</span>' + [['', 'Alle', 'a'], ['g', 'Grundanforderungen', 'g'], ['e', 'Erweiterte Anforderungen', 'e']].map(function (x) {
         return '<button class="ro-fk ' + x[2] + '" aria-pressed="' + (f === x[0]) + '" data-a="kRoFilt" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="ro-grid">' + zeig.map(function (g) {
@@ -4217,7 +4217,7 @@
         return '<button class="ro-k" data-a="kPlay" data-id="' + g.id + '"><span class="ro-ring" style="background:' + x[1] + '">' + x[0] + '</span><span class="ro-t"><b>' + h(g.title) + '</b>' +
           (g.description ? '<span class="ro-i">' + h(g.description) + '</span>' : '') + (x[2] ? chip(x[2]) : '') + '<span class="ro-st' + (x[2] && a.max ? ' gold' : '') + '">' + h(info) + '</span></span></button>';
       }).join('') + '</div>' +
-      '<div class="ro-fuss">Lernziele 5.5 · Grundanforderungen und erweiterte Anforderungen</div></div>', 'Zurück');
+      '<div class="ro-fuss">Grundanforderungen und erweiterte Anforderungen</div></div>', 'Zurück');
   };
   ACT.kRoFilt = function (el) { K.roFilt = el.dataset.k; K.render(); };
   K.view_games = function () {

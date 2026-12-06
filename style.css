@@ -1457,10 +1457,9 @@ body.kidv .kk-tile{background:#F6E7C8}
 /* ===== Rechenoperationen (Mathe 5.5): Übersicht der Kinder wie im Spiel und in der Eulenkiste ===== */
 .ro{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;display:flex;flex-direction:column;gap:18px;max-width:980px;margin:0 auto;width:100%;color:#1f2421}
 .ro-kopf{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.ro-eule{flex:none;width:104px;height:104px;border-radius:50%;border:3px solid #d6ad45;box-shadow:inset 0 0 0 5px #fff,0 10px 26px rgba(63,120,168,.18);background:#fff;overflow:hidden}
+.ro-eule{flex:none;width:104px;height:104px;border-radius:50%;box-shadow:0 10px 26px rgba(63,120,168,.18);overflow:hidden}
 .ro-eule img{width:100%;height:100%;object-fit:cover;display:block}
 .ro-kopf h1{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive!important;font-size:clamp(36px,6.5vw,54px);margin:0;font-weight:400!important;line-height:1;letter-spacing:0}
-.ro-kopf h1::after{content:" ✦";color:#d6ad45;font-size:.5em;vertical-align:super}
 .ro-kopf p{color:#5f6963;font-size:19px;margin:6px 0 0}
 .ro-deko{color:#d6ad45;letter-spacing:.35em;font-size:14px;text-align:center}
 .ro-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#5f6963;font-size:18px}
