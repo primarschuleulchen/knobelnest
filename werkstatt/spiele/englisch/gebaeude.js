@@ -51,7 +51,7 @@ function flachdach(g, w, d, H, c, o) {
 }
 // Tür: Rahmen, Flügel mit Glas, Griff, Stufe, Vordach. o = {n: Flügel, glas, vor: Vordachfarbe}
 function tuer(g, x, z, w, h, c, o) {
-  o = o || {}; var n = o.n || (w > 2 ? 2 : 1), q = grp(g, x, 0, z); bx(q, w + 1, .16, 1.3, 0xb8b2a6, 0, .08, .6, 'brick'); bx(q, w + .4, h + .2, .14, o.r || RAHM, 0, h / 2 + .1, 0);
+  o = o || {}; var n = o.n || (w > 2 ? 2 : 1), q = grp(g, x, 0, z + .06); bx(q, w + 1, .16, 1.3, 0xb8b2a6, 0, .08, .6, 'brick'); bx(q, w + .4, h + .2, .14, o.r || RAHM, 0, h / 2 + .1, 0);
   for (var i = 0; i < n; i++) { var b = w / n, X = (i + .5) * b - w / 2; bx(q, b - .06, h, .16, c, X, h / 2 + .1, .04, o.f || 'plank'); if (o.glas) bx(q, b - .4, h - .7, .06, GLAS, X, h / 2 + .2, .13, 'glass'); else bx(q, b - .6, h * .3, .06, GLAS, X, h * .74, .13, 'glass'); cy(q, .035, .035, .5, 0xe0b040, X + (n > 1 && i === 0 ? 1 : n > 1 ? -1 : 1) * (b / 2 - .16), h * .45, .2, 6, 'metal'); }
   if (o.vor) { bx(q, w + 1.4, .16, 1.5, o.vor, 0, h + .55, .7); [-1, 1].forEach(function (k) { cy(q, .03, .03, 1.7, 0x4a5258, k * (w / 2 + .5), h + 1.1, .65, 5, 'metal').rotation.x = 1.0; }); }
   return q;
@@ -77,8 +77,8 @@ function ware(g, art, x, y, z, w) {
 }
 // Ladenfront im Erdgeschoss: echte Nische mit Auslage hinter Glas, Tür in der Mitte
 function laden(g, w, d, c, art, holz, tc) {
-  var z = d / 2, t = 1.5, h = 3.5; bx(g, w + .2, .7, d - t, 0x9d978c, 0, .35, -t / 2, 'brick'); bx(g, w, EG, d - t, c, 0, EG / 2, -t / 2); bx(g, w, EG - h, t, c, 0, h + (EG - h) / 2, z - t / 2);
-  bx(g, w, .7, .22, holz, 0, .35, z - .1, 'plank'); bx(g, w - .3, .06, t, 0xcbb894, 0, .72, z - t / 2, 'plank'); bx(g, w - .4, h, .05, 0xf3e6c8, 0, h / 2 + .7, z - t + .06);
+  var z = d / 2, t = 1.5, h = 3.5; bx(g, w + .2, .7, d - t + .2, 0x9d978c, 0, .35, -t / 2, 'brick'); bx(g, w, EG, d - t, c, 0, EG / 2, -t / 2); bx(g, w, EG - h, t, c, 0, h + (EG - h) / 2, z - t / 2);
+  bx(g, w, .7, .22, holz, 0, .35, z - .1, 'plank'); bx(g, w - .3, .06, t - .1, 0xcbb894, 0, .72, z - t / 2 - .02, 'plank'); bx(g, w - .4, h, .05, 0xf3e6c8, 0, h / 2 + .7, z - t + .06);
   [-1, 1].forEach(function (k) {
     bx(g, .6, h, t, holz, k * (w / 2 - .3), h / 2, z - t / 2, 'plank'); bx(g, .24, h, t, holz, k * 1.25, h / 2, z - t / 2, 'plank'); var sw = w / 2 - .6 - 1.37, X = k * (1.37 + sw / 2);
     if (art !== 'mode') bx(g, sw, .06, .55, 0xb08a58, X, 2.05, z - t + .35, 'plank'); ware(g, art, X, .75, z - .75, sw); if (art !== 'mode') ware(g, art, X, 2.08, z - t + .35, sw);
@@ -98,10 +98,10 @@ function fahne(g, x, z, h, art) { cy(g, .07, .1, h, 0xc8d0d5, x, h / 2, z, 10, '
 function treppe(g, w, z, n, c) { for (var i = 0; i < n; i++) bx(g, w - i * .5, .2, (n - i) * .55 + .2, c || 0xc9c0ac, 0, .1 + i * .2, z + ((n - i) * .55) / 2); }
 // Klassischer Bau mit Säulen und Giebel (Bank, Museum, Gericht)
 function tempel(g, w, d, c, dach, tc) {
-  var H = 9.4, zc = -1.6, D = d - 3.2, z = zc + D / 2; bx(g, w, H, D, c, 0, H / 2, zc, 'brick'); bx(g, w + .4, 1, D + .4, dunkler(c, -.18), 0, .5, zc, 'brick'); treppe(g, w + .4, z, 4);
+  var H = 9.4, zc = -1.6, D = d - 3.2, z = zc + D / 2; bx(g, w, H, D, c, 0, H / 2, zc, 'brick'); bx(g, w + .4, 1, D + .4, dunkler(c, -.18), 0, .5, zc, 'brick'); treppe(g, w + .3, z, 4);
   var n = 4, a = w - 1.6; for (var i = 0; i < n; i++) saeule(g, -a / 2 + i * a / (n - 1), .8, z + 1.9, 6.5, .46); bx(g, w + .5, .9, 3.1, 0xe9e2cf, 0, 7.75, z + 1.25); bx(g, w + .9, .25, 3.5, 0xd2c8b0, 0, 8.3, z + 1.25);
-  pris(g, 'tg' + w, [[-w / 2 - .5, 0], [w / 2 + .5, 0], [0, 2.7]], .4, 0xd9cdb0, 0, 8.4, z + 2.5); satteldach(g, w, D + 2.6, 8.7, dach, 2.6, 1); bx(g, w + .3, .4, D, 0xd2c8b0, 0, H - .7, zc);
-  tuer(g, 0, z + .08, 2.6, 4.4, tc, { r: 0xc9c0ac }); [-1, 1].forEach(function (k) { fen(g, k * (w * .33), 4.2, z, { w: 1.4, h: 3 }); }); reihe(grp(g, 0, 0, zc), w, D, 1, 4.4, 2, { w: 1.5, h: 3 }); reihe(grp(g, 0, 0, zc), w, D, 3, 4.4, 2, { w: 1.5, h: 3 });
+  pris(g, 'tg' + w, [[-w / 2 - .5, 0], [w / 2 + .5, 0], [0, 2.7]], .4, 0xd9cdb0, 0, 8.4, z + 2.5); satteldach(g, w, D + 2.6, 8.7, dach, 2.6, 1); bx(g, w + .3, .4, D + .1, 0xd2c8b0, 0, H - .7, zc);
+  tuer(g, 0, z + .12, 2.6, 4.4, tc, { r: 0xc9c0ac }); [-1, 1].forEach(function (k) { fen(g, k * (w * .33), 4.2, z, { w: 1.4, h: 3 }); }); reihe(grp(g, 0, 0, zc), w, D, 1, 4.4, 2, { w: 1.5, h: 3 }); reihe(grp(g, 0, 0, zc), w, D, 3, 4.4, 2, { w: 1.5, h: 3 });
   return { z: z + 2.8, H: 11.6 };
 }
 
@@ -189,7 +189,7 @@ function placeBuild(L, g) {
       hecke(g, -11.6, z - .5, 16, .9, 1.1); hecke(g, 11.6, z - .5, 16, .9, 1.1); [-1, 1].forEach(function (s) { bx(g, .7, 5, .7, 0xb8a98e, s * 3.1, 2.5, z - .5, 'brick'); sp(g, .42, 0xb8a98e, s * 3.1, 5.3, z - .5, 10); }); bx(g, 7, .24, .24, 0x2f3a40, 0, 4.5, z - .5, 'metal'); schild(g, 'PARK', 4.6, 1.05, 0, 5.2, z - .5, S); return 7;
     case 'site': for (i = 0; i < 4; i++) pylon(g, -4.5 + i * 3, z - .4); q = grp(g, -1.6, 0, -1); [0, 1, 2].forEach(function (s) { bx(q, 7.5, .35, 7, 0xa9a7a0, 0, .3 + s * 3.7, -1); if (s < 2) [-3.2, 0, 3.2].forEach(function (x) { [-4, 1.8].forEach(function (Z) { bx(q, .5, 3.4, .5, 0xb8b6ae, x, 2.1 + s * 3.7, Z); }); }); }); for (i = 0; i < 8; i++) cy(q, .04, .04, 1.5, 0x8a4a2a, -3.2 + i * .92, 8.6, 1.8, 4); bx(q, 4, 2.4, .4, 0xb5533c, -1.4, 1.7, -4, 'brick');
       [-3.9, -1.3, 1.3, 3.9].forEach(function (x) { cy(q, .05, .05, 9, 0xc9d0d4, x, 4.5, 3.1, 6, 'metal'); }); [2.6, 5.8].forEach(function (y) { bx(q, 8, .1, .9, 0xc08a4a, 0, y, 2.8, 'plank'); cy(q, .04, .04, 8, 0xc9d0d4, 0, y + 1.2, 3.15, 5, 'metal').rotation.z = 1.5708; }); kran(g, 4.6, -4); rb(g, 1.6, .9, 1.4, 0x8a6a48, 4.2, .4, 3.6, .3); mischer(g, 3.6, 1.2);
-      bx(g, w, 1.5, .1, 0xf0641c, 0, .8, z - 1.1, 'soft'); for (i = 0; i < 9; i++) bx(g, .7, 1.5, .12, 0xf4f4f4, -5.3 + i * 1.33, .8, z - 1.1, 'soft'); schild(g, 'BUILDING SITE', 6.4, 1, 0, 2.3, z - 1, S); return 21;
+      bx(g, w, 1.5, .1, 0xf0641c, 0, .8, z - 1.1, 'soft'); for (i = 0; i < 9; i++) bx(g, .7, 1.52, .16, 0xf4f4f4, -5.3 + i * 1.33, .8, z - 1.1, 'soft'); schild(g, 'BUILDING SITE', 6.4, 1, 0, 2.3, z - 1, S); return 21;
     case 'taxi': [-3.4, .3].forEach(function (x) { var v = wagen('taxi', 0xf3c21c); v.position.set(x, 0, -2.5); v.rotation.y = 3.14; g.add(v); }); var v2 = wagen('taxi', 0xf3c21c); v2.position.set(-3.4, 0, 3); v2.rotation.y = 3.14; g.add(v2); q = grp(g, 4.6, 0, -2); bx(q, 2.4, .18, 5.4, 0x30363b, 0, 3.9, 0, 'paint'); [-2.4, 2.4].forEach(function (Z) { cy(q, .08, .08, 3.9, 0x9aa5ab, .95, 1.95, Z, 8, 'metal'); }); scheibe(grp(q, 1.1, 0, 0, -1.5708), 4.8, 2.6, 0, 1.9, 0); bench(q, .4, 0, -1.5708); cy(g, .1, .1, 5, 0x39434a, 4.6, 2.5, z - .8, 8, 'metal'); schild(g, 'TAXI RANK', 4.4, 1, 4.1, 4.9, z - .8, { bg: '#f3c21c', fg: '#1b1d20' }); return 6.5;
   }
   return 8;

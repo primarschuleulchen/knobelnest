@@ -379,6 +379,26 @@ function velo(p, x, z, c, ry) {
   bar(-.75, .55, -.28, 1.2, .028); bar(-.3, 1.18, .5, 1.25); bar(-.75, .55, 0, .5, .028); bar(0, .5, .5, 1.2); bar(0, .5, -.34, 1.4); bar(.75, .55, .47, 1.5); rb(b, .46, .09, .2, 0x1b1d20, -.36, 1.43, 0, .04); bx(b, .05, .05, .7, 0x30363b, .46, 1.52, 0); g.scale.setScalar(1.15); return g;
 }
 
+// Fahrrad des gewählten Kindes (schaut nach +z), Räder und Tretkurbel drehen sich
+function fahrrad(p, c, c2, gr) { // gr = Grösse, passend zur Beinlänge des Kindes
+  var g = grp(p), q = grp(g, 0, 0, 0, -1.5708), R = [-.75, .75].map(function (z) {
+    var r = grp(g, 0, .55, z), b = grp(r, 0, 0, 0, 1.5708); to(b, .5, .05, 0x1b1d20, 0, 0, 0); to(b, .45, .022, 0xc8d0d5, 0, 0, 0, 6.283, 'metal'); for (var i = 0; i < 6; i++) cy(b, .008, .008, .9, 0xc8d0d5, 0, 0, 0, 4, 'metal').rotation.z = i * .5236; cy(b, .05, .05, .16, 0xaaaaaa, 0, 0, 0, 10, 'metal').rotation.x = 1.5708; bx(b, .1, .05, .03, 0xf2a020, .3, 0, 0, 'soft'); bake(r); return r;
+  });
+  var bar = function (x1, y1, x2, y2, r, z, f) { var l = Math.hypot(x2 - x1, y2 - y1), m = cy(q, r || .042, r || .042, +l.toFixed(3), f || c, (x1 + x2) / 2, (y1 + y2) / 2, z || 0, 10, 'paint'); m.rotation.z = Math.atan2(y2 - y1, x2 - x1) - 1.5708; };
+  [-.09, .09].forEach(function (z) { bar(-.75, .55, -.28, 1.2, .024, z); bar(-.75, .55, 0, .5, .026, z); bar(.75, .55, .57, 1.17, .028, z); });
+  bar(-.3, 1.14, .54, 1.2); bar(0, .5, .53, 1.12); bar(0, .5, -.34, 1.4); bar(.6, 1.08, .43, 1.7); rb(q, .5, .1, .22, 0x1b1d20, -.36, 1.43, 0, .05); bx(q, .05, .05, .64, 0x9aa3a8, .43, 1.72, 0, 'metal'); [-1, 1].forEach(function (s) { bx(q, .24, .045, .045, 0x9aa3a8, .33, 1.73, s * .335, 'metal').rotation.y = s * -.2; cy(q, .045, .045, .19, 0x1b1d20, .2, 1.735, s * .36, 10, 'soft').rotation.z = 1.5708; });
+  [-.75, .75].forEach(function (x) { to(q, .59, .03, c2, x, .55, 0, x < 0 ? 2.5 : 1.9, 'paint').rotation.z = x < 0 ? .75 : .45; });
+  sp(q, .055, 0xd8dee2, .43, 1.78, .2, 10, 'metal'); cy(q, .08, .06, .12, 0x30363b, .66, 1.36, 0, 12, 'metal').rotation.z = 1.5708; cy(q, .07, .07, .02, 0xfff3c0, .73, 1.36, 0, 12, 'soft').rotation.z = 1.5708; rb(q, .05, .09, .09, 0xe02020, -.42, 1.26, 0, .02, 'glass'); bx(q, .5, .03, .22, 0x30363b, -.72, 1.2, 0, 'metal');
+  bake(q); var k = grp(g, 0, .5, 0); cy(k, .15, .15, .02, 0x555b60, .1, 0, 0, 18, 'metal').rotation.z = 1.5708; [-1, 1].forEach(function (s) { bx(k, .035, .2, .045, 0x9aa3a8, s * .15, s < 0 ? .085 : -.085, 0, 'metal'); }); bake(k);
+  var pd = [-1, 1].map(function (s) { var m = grp(g); rb(m, .17, .035, .13, 0x23272b, 0, 0, 0, .012); bake(m); m.userData.s = s; return m; });
+  g.userData.dyn = true; g.scale.setScalar(1.15 * gr); return { g: g, gr: gr, R: R, k: k, pd: pd };
+}
+function radStep(v, tritt, weg) { v.R.forEach(function (r) { r.rotation.x = weg / .63 / v.gr; }); v.k.rotation.x = tritt; v.pd.forEach(function (m, i) { var u = tritt + i * Math.PI; m.position.set(m.userData.s * .25, .5 + Math.cos(u) * .17, Math.sin(u) * .17); }); }
+function velohelm(r, c, c2) {
+  var q = grp(r.hat); q.scale.set(1.12, 1.02, 1.22); add(q, geo('velohelm', function () { return new T.SphereGeometry(.46, 24, 12, 0, 6.283, 0, 1.45); }), c, 0, .1, -.03, 'paint'); cy(q, .46, .465, .05, c2, 0, .15, -.03, 26, 'soft');
+  [-.2, 0, .2].forEach(function (x) { var m = to(q, Math.sqrt(.2116 - x * x) + .004, .035, c2, x, .1, -.03, 2.3, 'soft', 20); m.rotation.set(0, -1.5708, 0); m.rotation.order = 'YXZ'; m.rotation.z = .42; }); bakeOhne(q); return q;
+}
+
 // ---------------------------------------------------------------------- Fahrzeuge (schauen nach −z)
 function wheel(g, x, z, r) { r = r || .5; var k = grp(g, x, r, z); cy(k, r, r, .34, 0x1b1d20, 0, 0, 0, 20).rotation.z = 1.5708; cy(k, r * .62, r * .62, .36, 0xd5dde2, 0, 0, 0, 14, 'metal').rotation.z = 1.5708; for (var i = 0; i < 5; i++) { var a = i * 1.2566; cy(k, .05, .05, .38, 0x30363b, 0, Math.sin(a) * r * .38, Math.cos(a) * r * .38, 6).rotation.z = 1.5708; } return k; }
 function lightbar(g, x, y, z, w) { rb(g, w + .7, .12, .5, 0x30363b, x, y - .16, z, .05); [-1, 1].forEach(function (k) { rb(g, .55, .3, .42, 0x1b52ff, x + k * w / 2, y, z, .1, 'glass'); }); }
@@ -446,6 +466,8 @@ function reach(r, i, T0, pole) {
 function turn(g, a, k) { var d = angd(a, g.rotation.y); g.rotation.y += d * Math.min(1, k); }
 // Jede Haltung ist ein Ziel; die Gelenke gleiten weich dorthin, darum zittert nichts.
 // Haltungen: idle, wave, hi, hips, talk, walk, point, clap, halt (r.halt = [[Punkt, Ellbogen-Richtung] oder null je Hand])
+// Beinwinkel, damit der Fuss am Punkt (z vor der Hüfte, Höhe y) steht
+function legTo(r,hy,z,y){const dy=hy-y,L=Math.min(r.la+r.lb-.01,Math.hypot(z,dy)),k=Math.PI-Math.acos((r.la**2+r.lb**2-L*L)/(2*r.la*r.lb)),u=Math.acos(Math.min(1,(r.la**2+L*L-r.lb**2)/(2*r.la*L)));return[-Math.atan2(z,dy)-u,k]}
 function animP(r, t, dt) {
  const w=t+r.ph,m=r.mode,B=r.B,A=r.A,br=Math.sin(w*1.7);
  r.sg=r.sg??(Math.random()<.5?-1:1);let a=[.04,.04],z=[-.12,.12],e=[-.2,-.2],l=[0,0],k=[.03,.03],f=[0,0],gr=[.35,.35],lean=0,tw=0,hx=0,hy=Math.sin(w*.5)*.2,ez=0,jump=0,fy=null,IK=null,ab=[0,0],ro=[0,0],hz=0;const DN=false;
@@ -460,12 +482,16 @@ function animP(r, t, dt) {
  else if(m==='talk'){a=[-.35-gs(0,1.9)*.35,-.25-gs(2,1.5)*.3];e=[-1.15-gs(1,2.3)*.4,-1-gs(3,1.7)*.5];z=[-.22,.22];gr=[.3,.3];hx=Math.sin(w*2.1)*.05;hy*=.5}
  else if(m==='walk'){const q=w*3.3,S0=Math.sin(q),C=Math.cos(q);l=[-S0*.42-.06,S0*.42-.06];k=[.1+.75*Math.max(0,C),.1+.75*Math.max(0,-C)];f=[-.05+.2*Math.max(0,-S0),-.05+.2*Math.max(0,S0)];a=[S0*.36,-S0*.36];e=[-.35-.15*Math.max(0,-S0),-.35-.15*Math.max(0,S0)];tw=S0*.07;lean=.04;sr=0;hy*=.4}
  else if(m==='run'){const q=w*5.6,S0=Math.sin(q),C=Math.cos(q);a=[S0*.8,-S0*.8];l=[-S0*.75-.12,S0*.75-.12];k=[.25+1.1*Math.max(0,C),.25+1.1*Math.max(0,-C)];e=[-1.45,-1.45];f=[.15,.15];gr=[1,1];jump=Math.abs(C)*.07;lean=.15;tw=S0*.12;hy=0;hx=-.1;sr=0}
+ /* Velo: fahren (Pedalstellung r.tritt), anhalten mit einem Fuss am Boden, jubeln mit einem Arm */
+ else if(m==='ride'||m==='stop'||m==='radjoy'){const q=r.rq,los=m==='ride',bz=r.bz=(r.bz??0)+((los?-.42*q:-.03)-(r.bz??0))*Math.min(1,dt*9);r.b.position.z=bz;fy=los?1.67*q:(r.la+r.lb)*.985+.135;
+  for(const i of[0,1]){const u=(r.tritt||0)+i*3.1416;[l[i],k[i]]=legTo(r,fy,Math.sin(u)*.17*q-bz,.5*q+.15+Math.cos(u)*.17*q)}if(!los)[l[0],k[0]]=legTo(r,fy,.06,.135);ab=los?[0,0]:[.1,0];
+  sr=0;f=[.12,.12];const jb=m==='radjoy';lean=los?.36:jb?.02:.12;hx=los?-.3:jb?-.14:-.05;hy=los?0:Math.sin(w*1.2)*.35;gr=[1.1,1.1];IK=[-1,1].map(i=>[V3(i*.36*q,1.74*q+.06-(r.py||0),.2*q-bz),V3(i,-.45,-.5)]);if(jb){IK[1]=null;z[1]=2.45;e[1]=-.35;ez=Math.sin(w*6)*.45;gr[1]=.05}}
  else if(m==='joy'){const q=Math.max(0,Math.sin(w*4.6)),v=Math.max(0,-Math.sin(w*4.6));z=[-2.4,2.4];e=[-.4,-.4];jump=q*.3;l=[-v*.35,-v*.35];k=[v*.75,v*.75];f=[-v*.4+q*.4,-v*.4+q*.4];gr=[1.3,1.3];hy=0;hx=-.12;sr=0}
  else if(m==='point'){a[1-free]=-1.42+Math.sin(w*2.2)*.05;z[1-free]=(free?-1:1)*-.1;e[1-free]=-.12;gr[1-free]=.12;IK=[null,null];IK[free]=HIP(free?1:-1);tw=(free?1:-1)*.12;hy=Math.sin(w*.9)>.55?(fl?.7:-.7):0;lean=.05}
  else if(m==='clap'){const u=.06+.13*Math.abs(Math.sin(w*5.4));IK=[-1,1].map(i=>[V3(i*u,r.J[2].y+.32,.62),V3(i,-.7,-.1)]);gr=[.1,.1];hx=-.05;hy*=.5}
  else if(m==='halt'){IK=r.halt;gr=r.griff||[.9,.9];hx=.03;for(const i of[0,1])if(!IK[i]){a[i]=.05;e[i]=-.3}}
  else if(m==='gruss'){/* Halten und mit der freien Hand winken */const w1=r.halt[1]?0:1;IK=[null,null];IK[1-w1]=r.halt[1-w1];gr=[.9,.9];a[w1]=-.5;z[w1]=(w1?1:-1)*.75;e[w1]=-1.9;if(w1)ez=Math.sin(w*5)*.3;else z[0]+=Math.sin(w*5)*.14;gr[w1]=.05;hx=-.05;hy*=.4}
- const G={a0:a[0],a1:a[1],z0:z[0],z1:z[1],e0:e[0],e1:e[1],l0:l[0],l1:l[1],k0:k[0],k1:k[1],f0:f[0],f1:f[1],g0:gr[0],g1:gr[1],lean,tw,hx,hy,ez,sr,b0:ab[0],b1:ab[1],o0:ro[0],o1:ro[1],hz},c=r.c=r.c||G,s=Math.min(1,dt*(m==='run'||m==='ride'?18:7));for(const q in G)c[q]+=(G[q]-c[q])*s;
+ const G={a0:a[0],a1:a[1],z0:z[0],z1:z[1],e0:e[0],e1:e[1],l0:l[0],l1:l[1],k0:k[0],k1:k[1],f0:f[0],f1:f[1],g0:gr[0],g1:gr[1],lean,tw,hx,hy,ez,sr,b0:ab[0],b1:ab[1],o0:ro[0],o1:ro[1],hz},c=r.c=r.c||G,s=Math.min(1,dt*(m==='run'?18:m==='ride'?30:7));for(const q in G)c[q]+=(G[q]-c[q])*s;
  /* Körperhöhe so, dass immer ein Fuss oder Knie den Boden berührt */
  const len=i=>{const u=c['l'+i],v=u+c['k'+i];return r.la*Math.cos(u)+Math.max(0,r.lb*Math.cos(v))},full=r.la+r.lb,py=fy!=null?fy-r.J[0].y+(r.J[0].y-r.J[13].y):-(full-Math.max(len(0),len(1)));r.py=r.py==null?py:r.py+(py-r.py)*Math.min(1,dt*(fy!=null?10:20));if(!DN)r.b.position.y=r.py+jump;
  B[1].rotation.set(c.lean*.45+br*.008,c.tw*.4,c.sr);B[2].rotation.set(c.lean*.55-br*.012,c.tw*.6,-c.sr*.6);B[3].rotation.set((c.hx-c.lean*.5)*.45,(c.hy-c.tw)*.4,c.hz*.5);B[4].rotation.set((c.hx-c.lean*.5)*.55,(c.hy-c.tw)*.6,c.hz*.5);
@@ -475,7 +501,7 @@ function animP(r, t, dt) {
   v1.copy(DOWN).applyQuaternion(q.quaternion);const up=Math.max(0,v1.y+.25)*.34;B[5+i].quaternion.setFromEuler(e0.set(0,0,n*up));B[7+i].quaternion.copy(q0.copy(B[5+i].quaternion).invert()).multiply(q.quaternion).multiply(q.cu);
   B[9+i].quaternion.copy(q.cui).multiply(q.e.quaternion).multiply(q.cf);B[19+i].quaternion.setFromAxisAngle(q.ax,-n*c['g'+i]);
   B[13+i].rotation.x=c['l'+i];B[13+i].rotation.z=-n*r.spl+n*c['b'+i];B[13+i].rotation.y=n*c['o'+i];B[17+i].rotation.z=n*r.spl;B[15+i].rotation.x=c['k'+i];B[17+i].rotation.x=c['f'+i]-(m==='run'?0:Math.min(0,c['l'+i]+c['k'+i])*.6)}
- const bl=(w+r.t0)%4.1,eye=DN?(Math.sin(w*.5)>.2?1:0):bl<.16?Math.sin(bl/.16*3.1416):0,sm='wave hi clap gruss joy'.includes(m)?1:.35,sd=0;r.sm=(r.sm??sm)+(sm-(r.sm??sm))*.08;r.sd=(r.sd??sd)+(sd-(r.sd??sd))*.08;
+ const bl=(w+r.t0)%4.1,eye=DN?(Math.sin(w*.5)>.2?1:0):bl<.16?Math.sin(bl/.16*3.1416):0,sm='wave hi clap gruss joy radjoy'.includes(m)?1:.35,sd=0;r.sm=(r.sm??sm)+(sm-(r.sm??sm))*.08;r.sd=(r.sd??sd)+(sd-(r.sd??sd))*.08;
  r.mesh.forEach(q=>{const f=q.morphTargetInfluences;if(f&&f.length){f[0]=r.sm*.1058;f[1]=r.sd*.1058;f[2]=eye*.1058}})}
 
 
@@ -532,7 +558,7 @@ function flachdach(g, w, d, H, c, o) {
 }
 // Tür: Rahmen, Flügel mit Glas, Griff, Stufe, Vordach. o = {n: Flügel, glas, vor: Vordachfarbe}
 function tuer(g, x, z, w, h, c, o) {
-  o = o || {}; var n = o.n || (w > 2 ? 2 : 1), q = grp(g, x, 0, z); bx(q, w + 1, .16, 1.3, 0xb8b2a6, 0, .08, .6, 'brick'); bx(q, w + .4, h + .2, .14, o.r || RAHM, 0, h / 2 + .1, 0);
+  o = o || {}; var n = o.n || (w > 2 ? 2 : 1), q = grp(g, x, 0, z + .06); bx(q, w + 1, .16, 1.3, 0xb8b2a6, 0, .08, .6, 'brick'); bx(q, w + .4, h + .2, .14, o.r || RAHM, 0, h / 2 + .1, 0);
   for (var i = 0; i < n; i++) { var b = w / n, X = (i + .5) * b - w / 2; bx(q, b - .06, h, .16, c, X, h / 2 + .1, .04, o.f || 'plank'); if (o.glas) bx(q, b - .4, h - .7, .06, GLAS, X, h / 2 + .2, .13, 'glass'); else bx(q, b - .6, h * .3, .06, GLAS, X, h * .74, .13, 'glass'); cy(q, .035, .035, .5, 0xe0b040, X + (n > 1 && i === 0 ? 1 : n > 1 ? -1 : 1) * (b / 2 - .16), h * .45, .2, 6, 'metal'); }
   if (o.vor) { bx(q, w + 1.4, .16, 1.5, o.vor, 0, h + .55, .7); [-1, 1].forEach(function (k) { cy(q, .03, .03, 1.7, 0x4a5258, k * (w / 2 + .5), h + 1.1, .65, 5, 'metal').rotation.x = 1.0; }); }
   return q;
@@ -558,8 +584,8 @@ function ware(g, art, x, y, z, w) {
 }
 // Ladenfront im Erdgeschoss: echte Nische mit Auslage hinter Glas, Tür in der Mitte
 function laden(g, w, d, c, art, holz, tc) {
-  var z = d / 2, t = 1.5, h = 3.5; bx(g, w + .2, .7, d - t, 0x9d978c, 0, .35, -t / 2, 'brick'); bx(g, w, EG, d - t, c, 0, EG / 2, -t / 2); bx(g, w, EG - h, t, c, 0, h + (EG - h) / 2, z - t / 2);
-  bx(g, w, .7, .22, holz, 0, .35, z - .1, 'plank'); bx(g, w - .3, .06, t, 0xcbb894, 0, .72, z - t / 2, 'plank'); bx(g, w - .4, h, .05, 0xf3e6c8, 0, h / 2 + .7, z - t + .06);
+  var z = d / 2, t = 1.5, h = 3.5; bx(g, w + .2, .7, d - t + .2, 0x9d978c, 0, .35, -t / 2, 'brick'); bx(g, w, EG, d - t, c, 0, EG / 2, -t / 2); bx(g, w, EG - h, t, c, 0, h + (EG - h) / 2, z - t / 2);
+  bx(g, w, .7, .22, holz, 0, .35, z - .1, 'plank'); bx(g, w - .3, .06, t - .1, 0xcbb894, 0, .72, z - t / 2 - .02, 'plank'); bx(g, w - .4, h, .05, 0xf3e6c8, 0, h / 2 + .7, z - t + .06);
   [-1, 1].forEach(function (k) {
     bx(g, .6, h, t, holz, k * (w / 2 - .3), h / 2, z - t / 2, 'plank'); bx(g, .24, h, t, holz, k * 1.25, h / 2, z - t / 2, 'plank'); var sw = w / 2 - .6 - 1.37, X = k * (1.37 + sw / 2);
     if (art !== 'mode') bx(g, sw, .06, .55, 0xb08a58, X, 2.05, z - t + .35, 'plank'); ware(g, art, X, .75, z - .75, sw); if (art !== 'mode') ware(g, art, X, 2.08, z - t + .35, sw);
@@ -579,10 +605,10 @@ function fahne(g, x, z, h, art) { cy(g, .07, .1, h, 0xc8d0d5, x, h / 2, z, 10, '
 function treppe(g, w, z, n, c) { for (var i = 0; i < n; i++) bx(g, w - i * .5, .2, (n - i) * .55 + .2, c || 0xc9c0ac, 0, .1 + i * .2, z + ((n - i) * .55) / 2); }
 // Klassischer Bau mit Säulen und Giebel (Bank, Museum, Gericht)
 function tempel(g, w, d, c, dach, tc) {
-  var H = 9.4, zc = -1.6, D = d - 3.2, z = zc + D / 2; bx(g, w, H, D, c, 0, H / 2, zc, 'brick'); bx(g, w + .4, 1, D + .4, dunkler(c, -.18), 0, .5, zc, 'brick'); treppe(g, w + .4, z, 4);
+  var H = 9.4, zc = -1.6, D = d - 3.2, z = zc + D / 2; bx(g, w, H, D, c, 0, H / 2, zc, 'brick'); bx(g, w + .4, 1, D + .4, dunkler(c, -.18), 0, .5, zc, 'brick'); treppe(g, w + .3, z, 4);
   var n = 4, a = w - 1.6; for (var i = 0; i < n; i++) saeule(g, -a / 2 + i * a / (n - 1), .8, z + 1.9, 6.5, .46); bx(g, w + .5, .9, 3.1, 0xe9e2cf, 0, 7.75, z + 1.25); bx(g, w + .9, .25, 3.5, 0xd2c8b0, 0, 8.3, z + 1.25);
-  pris(g, 'tg' + w, [[-w / 2 - .5, 0], [w / 2 + .5, 0], [0, 2.7]], .4, 0xd9cdb0, 0, 8.4, z + 2.5); satteldach(g, w, D + 2.6, 8.7, dach, 2.6, 1); bx(g, w + .3, .4, D, 0xd2c8b0, 0, H - .7, zc);
-  tuer(g, 0, z + .08, 2.6, 4.4, tc, { r: 0xc9c0ac }); [-1, 1].forEach(function (k) { fen(g, k * (w * .33), 4.2, z, { w: 1.4, h: 3 }); }); reihe(grp(g, 0, 0, zc), w, D, 1, 4.4, 2, { w: 1.5, h: 3 }); reihe(grp(g, 0, 0, zc), w, D, 3, 4.4, 2, { w: 1.5, h: 3 });
+  pris(g, 'tg' + w, [[-w / 2 - .5, 0], [w / 2 + .5, 0], [0, 2.7]], .4, 0xd9cdb0, 0, 8.4, z + 2.5); satteldach(g, w, D + 2.6, 8.7, dach, 2.6, 1); bx(g, w + .3, .4, D + .1, 0xd2c8b0, 0, H - .7, zc);
+  tuer(g, 0, z + .12, 2.6, 4.4, tc, { r: 0xc9c0ac }); [-1, 1].forEach(function (k) { fen(g, k * (w * .33), 4.2, z, { w: 1.4, h: 3 }); }); reihe(grp(g, 0, 0, zc), w, D, 1, 4.4, 2, { w: 1.5, h: 3 }); reihe(grp(g, 0, 0, zc), w, D, 3, 4.4, 2, { w: 1.5, h: 3 });
   return { z: z + 2.8, H: 11.6 };
 }
 
@@ -670,7 +696,7 @@ function placeBuild(L, g) {
       hecke(g, -11.6, z - .5, 16, .9, 1.1); hecke(g, 11.6, z - .5, 16, .9, 1.1); [-1, 1].forEach(function (s) { bx(g, .7, 5, .7, 0xb8a98e, s * 3.1, 2.5, z - .5, 'brick'); sp(g, .42, 0xb8a98e, s * 3.1, 5.3, z - .5, 10); }); bx(g, 7, .24, .24, 0x2f3a40, 0, 4.5, z - .5, 'metal'); schild(g, 'PARK', 4.6, 1.05, 0, 5.2, z - .5, S); return 7;
     case 'site': for (i = 0; i < 4; i++) pylon(g, -4.5 + i * 3, z - .4); q = grp(g, -1.6, 0, -1); [0, 1, 2].forEach(function (s) { bx(q, 7.5, .35, 7, 0xa9a7a0, 0, .3 + s * 3.7, -1); if (s < 2) [-3.2, 0, 3.2].forEach(function (x) { [-4, 1.8].forEach(function (Z) { bx(q, .5, 3.4, .5, 0xb8b6ae, x, 2.1 + s * 3.7, Z); }); }); }); for (i = 0; i < 8; i++) cy(q, .04, .04, 1.5, 0x8a4a2a, -3.2 + i * .92, 8.6, 1.8, 4); bx(q, 4, 2.4, .4, 0xb5533c, -1.4, 1.7, -4, 'brick');
       [-3.9, -1.3, 1.3, 3.9].forEach(function (x) { cy(q, .05, .05, 9, 0xc9d0d4, x, 4.5, 3.1, 6, 'metal'); }); [2.6, 5.8].forEach(function (y) { bx(q, 8, .1, .9, 0xc08a4a, 0, y, 2.8, 'plank'); cy(q, .04, .04, 8, 0xc9d0d4, 0, y + 1.2, 3.15, 5, 'metal').rotation.z = 1.5708; }); kran(g, 4.6, -4); rb(g, 1.6, .9, 1.4, 0x8a6a48, 4.2, .4, 3.6, .3); mischer(g, 3.6, 1.2);
-      bx(g, w, 1.5, .1, 0xf0641c, 0, .8, z - 1.1, 'soft'); for (i = 0; i < 9; i++) bx(g, .7, 1.5, .12, 0xf4f4f4, -5.3 + i * 1.33, .8, z - 1.1, 'soft'); schild(g, 'BUILDING SITE', 6.4, 1, 0, 2.3, z - 1, S); return 21;
+      bx(g, w, 1.5, .1, 0xf0641c, 0, .8, z - 1.1, 'soft'); for (i = 0; i < 9; i++) bx(g, .7, 1.52, .16, 0xf4f4f4, -5.3 + i * 1.33, .8, z - 1.1, 'soft'); schild(g, 'BUILDING SITE', 6.4, 1, 0, 2.3, z - 1, S); return 21;
     case 'taxi': [-3.4, .3].forEach(function (x) { var v = wagen('taxi', 0xf3c21c); v.position.set(x, 0, -2.5); v.rotation.y = 3.14; g.add(v); }); var v2 = wagen('taxi', 0xf3c21c); v2.position.set(-3.4, 0, 3); v2.rotation.y = 3.14; g.add(v2); q = grp(g, 4.6, 0, -2); bx(q, 2.4, .18, 5.4, 0x30363b, 0, 3.9, 0, 'paint'); [-2.4, 2.4].forEach(function (Z) { cy(q, .08, .08, 3.9, 0x9aa5ab, .95, 1.95, Z, 8, 'metal'); }); scheibe(grp(q, 1.1, 0, 0, -1.5708), 4.8, 2.6, 0, 1.9, 0); bench(q, .4, 0, -1.5708); cy(g, .1, .1, 5, 0x39434a, 4.6, 2.5, z - .8, 8, 'metal'); schild(g, 'TAXI RANK', 4.4, 1, 4.1, 4.9, z - .8, { bg: '#f3c21c', fg: '#1b1d20' }); return 6.5;
   }
   return 8;
@@ -937,9 +963,10 @@ function buildWorld() {
       var le = document.createElement('div'); le.className = 'pl wk'; le.textContent = J[0]; w.plWrap.appendChild(le); w.workers.push({ job: J[0], place: L.place, r: r, p: r.g, lb: { visible: true, el: le, H: r.top * 1.15 + (/chef|baker/.test(J[0]) ? 1.1 : .75) }, box: n });
     });
   });
-  // Passanten spazieren auf dem Trottoir um die Häuserblöcke
-  w.geher = []; [['_mia', 1, 1], ['_leo', 0, 1], ['_zoe', 1, 0], ['_sam', 2, 2], ['_anna', 0, 0], ['_frau', 2, 1], ['_mann', 1, 2], ['_dame', 0, 2], ['_opa', 1, 3], ['_anna', 4, 1], ['_mann', 4, 0], ['_dame', 4, 2], ['_leo', 2, 0]].forEach(function (a, n) {
-    var ps = [[a[1], a[2]], [a[1] + 1, a[2]], [a[1] + 1, a[2] + 1], [a[1], a[2] + 1]].map(function (b) { return { x: GX[b[0]], z: GZ[b[1]] }; }), fw = fahrweg(ps, 5.35, 1.6, n % 2), r = person(sc, 0, 0, { m: a[0], mode: 'walk' }); if (fw.per > 0) { w.geher.push(Object.assign(fw, { r: r, v: 1.9 + (n % 3) * .15 })); fw = w.geher[w.geher.length - 1]; fw.s = (n * 41) % fw.per; }
+  // Passanten bleiben auf dem Trottoir; wer um zwei Blöcke spaziert, geht über die Fussgängerstreifen
+  // [Aussehen, Block i, j, letzter Block i, j]
+  w.geher = []; [['_mia', 1, 1], ['_leo', 0, 1, 0, 2], ['_zoe', 0, 0, 1, 0], ['_sam', 2, 2], ['_anna', 0, 0], ['_frau', 2, 1], ['_mann', 1, 2], ['_dame', 0, 2, 0, 3], ['_opa', 0, 3, 1, 3], ['_anna', 4, 1, 4, 2], ['_mann', 4, 0, 4, 1], ['_dame', 4, 2, 4, 3], ['_leo', 2, 0]].forEach(function (a, n) {
+    var fw = gehweg(a[1], a[2], a[3] == null ? a[1] : a[3], a[4] == null ? a[2] : a[4], n % 2), r = person(sc, 0, 0, { m: a[0], mode: 'walk' }); if (fw.per > 0) { w.geher.push(Object.assign(fw, { r: r, v: 1.9 + (n % 3) * .15 })); fw = w.geher[w.geher.length - 1]; fw.s = (n * 41) % fw.per; }
   });
   // Tauben auf dem Platz
   kinderBauen(w); // Spielfigur, die vier Kinder und die Würfel der Auswahl (start.js)
@@ -952,6 +979,23 @@ function fahrweg(ps, off, r, gegen) {
   for (k = 0; k < n; k++) { var a = C[(k + n - 1) % n], b = C[k], c = C[(k + 1) % n], l1 = Math.hypot(b.x - a.x, b.z - a.z), l2 = Math.hypot(c.x - b.x, c.z - b.z), u = { x: (a.x - b.x) / l1, z: (a.z - b.z) / l1 }, v = { x: (c.x - b.x) / l2, z: (c.z - b.z) / l2 }; for (var i = 0; i <= 8; i++) { var t = i / 8, A = (1 - t) * (1 - t), B = t * t; Q.push({ x: b.x + u.x * r * A + v.x * r * B, z: b.z + u.z * r * A + v.z * r * B }); } }
   var per = 0; Q.forEach(function (p, i) { var q = Q[(i + 1) % Q.length]; p.s = per; p.l = Math.hypot(q.x - p.x, q.z - p.z); per += p.l; }); return { Q: Q, per: per, s: 0, i: 0 };
 }
+// Weg der Fussgänger: GW = Abstand zur Strassenmitte auf dem Trottoir, ZS = Mitte der Fussgängerstreifen, um den Kreisel im Bogen
+var GW = 5.35, ZS = 6.7;
+function gehweg(i0, j0, i1, j1, gegen) {
+  var P = [], Q = [], per = 0, x0 = GX[i0] + GW, x1 = GX[i1 + 1] - GW, z0 = GZ[j0] + GW, z1 = GZ[j1 + 1] - GW, d = ZS - GW, k;
+  function ecke(x, z, sx, sz) { // sx, sz = Richtung ins Innere des Blocks
+    if (Math.hypot(x - sx * GW - RBX, z - sz * GW - RBZ) > 1) { P.push([x, z]); return; }
+    var A = [], r = 15, w0 = Math.asin(GW / r); for (var i = 0; i <= 8; i++) { var w = w0 + (Math.PI / 2 - 2 * w0) * i / 8; A.push([RBX + sx * r * Math.sin(w), RBZ + sz * r * Math.cos(w)]); } if (sx * sz > 0) A.reverse(); P = P.concat(A.reverse());
+  }
+  function quer(a, b, achse, fest, innen) { // Seite von a nach b: bei jeder Querstrasse zum Streifen ausweichen
+    (achse ? GZ : GX).filter(function (g) { return g > Math.min(a, b) && g < Math.max(a, b); }).sort(function (p, q) { return (p - q) * (b - a); }).forEach(function (g) { var s = b > a ? 1 : -1; [[-8.5, 0], [-6, 1], [6, 1], [8.5, 0]].forEach(function (e) { var u = g + s * e[0], v = fest + innen * d * e[1]; P.push(achse ? [v, u] : [u, v]); }); });
+  }
+  ecke(x0, z0, 1, 1); quer(x0, x1, 0, z0, 1); ecke(x1, z0, -1, 1); quer(z0, z1, 1, x1, -1); ecke(x1, z1, -1, -1); quer(x1, x0, 0, z1, -1); ecke(x0, z1, 1, -1); quer(z1, z0, 1, x0, 1); if (gegen) P.reverse();
+  for (k = 0; k < P.length; k++) { var a = P[(k + P.length - 1) % P.length], b = P[k], c = P[(k + 1) % P.length], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(1.4, l1 * .45, l2 * .45); for (var i = 0; i <= 5; i++) { var t = i / 5, A = (1 - t) * (1 - t) * r, B = t * t * r; Q.push({ x: b[0] + (a[0] - b[0]) / l1 * A + (c[0] - b[0]) / l2 * B, z: b[1] + (a[1] - b[1]) / l1 * A + (c[1] - b[1]) / l2 * B }); } }
+  Q.forEach(function (p, i) { var q = Q[(i + 1) % Q.length]; p.s = per; p.l = Math.hypot(q.x - p.x, q.z - p.z); per += p.l; }); return { Q: Q, per: per, s: 0, i: 0 };
+}
+// Liegt der Punkt auf einem Fussgängerstreifen?
+function aufStreifen(p) { var f = function (L, v) { return L.reduce(function (m, g) { return Math.min(m, Math.abs(v - g)); }, 1e9); }, a = f(GX, p.x), b = f(GZ, p.z); return b < 4.2 && a > 5.4 && a < 8 || a < 4.2 && b > 5.4 && b < 8; }
 function wegPos(f, s) { s = (s % f.per + f.per) % f.per; var Q = f.Q, i = Q.length - 1; for (var k = 0; k < Q.length; k++) if (Q[k].s > s) { i = k - 1; break; } var p = Q[i], q = Q[(i + 1) % Q.length], t = p.l ? (s - p.s) / p.l : 0; return { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t }; }
 function backeFigur(r) { [r.hat, r.back, r.huefte].forEach(function (g) { if (g.children.length) bakeOhne(g); }); r.b.children.slice().forEach(function (c) { if (c.isGroup && c !== r.bogen) bakeOhne(c); }); }
 function bakeOhne(g) { bake(g); g.traverse(function (m) { if (m.isMesh) m.frustumCulled = false; }); }
@@ -959,8 +1003,9 @@ function zug(p) { var g = grp(p, 0, 0, 243); for (var k = 0; k < 4; k++) { var v
 
 // ---------------------------------------------------------------------- Bewegung in der Stadt (jedes Bild)
 function weltStep(dt, t) {
-  var w = WD, o = w.owl.position, folg = CAM.mode === 'follow', ch = w.cam.position.y; w.waves.offset.set(t * .012, t * .02); w.waves2.offset.set(t * .01, -t * .05);
+  var w = WD, oo = w.owl.position, o = { x: oo.x - Math.sin(OW.hd) * HELD.off, z: oo.z + Math.cos(OW.hd) * HELD.off }, faehrt = OW.mv && w.imSpiel, folg = CAM.mode === 'follow', ch = w.cam.position.y; w.waves.offset.set(t * .012, t * .02); w.waves2.offset.set(t * .01, -t * .05);
   w.cars.forEach(function (c) { var dx = o.x - c.g.position.x, dz = o.z - c.g.position.z, d = Math.hypot(dx, dz), vor = -Math.sin(c.g.rotation.y) * dx - Math.cos(c.g.rotation.y) * dz, quer = Math.abs(Math.cos(c.g.rotation.y) * dx - Math.sin(c.g.rotation.y) * dz), brems = d < 10 && vor > 0 ? (quer < 1.6 ? 0 : .5) : 1; w.cars.forEach(function (e) { if (e === c) return; var ex = e.g.position.x - c.g.position.x, ez = e.g.position.z - c.g.position.z, ed = Math.hypot(ex, ez); if (ed < 11 && ed > .1 && angNah(c.g.rotation.y, e.g.rotation.y) && -Math.sin(c.g.rotation.y) * ex - Math.cos(c.g.rotation.y) * ez > ed * .7) brems = 0; });
+    if (brems) w.geher.forEach(function (e) { if (!brems || !e.strf || Math.hypot(e.x - c.g.position.x, e.z - c.g.position.z) > 11) return; for (var v = 3; v < 8; v += 1) { var p = wegPos(c, c.s + v); if (Math.hypot(p.x - e.x, p.z - e.z) < 3.3) { brems = 0; return; } } }); // hält vor dem Fussgängerstreifen
     c.vv = (c.vv == null ? c.v : c.vv) + (c.v * brems - (c.vv == null ? c.v : c.vv)) * Math.min(1, dt * 4); c.s += dt * c.vv; var a = wegPos(c, c.s - 1.4), b = wegPos(c, c.s + 1.4); c.g.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); c.g.rotation.y = Math.atan2(a.x - b.x, a.z - b.z); });
   w.bew.forEach(function (b) { b.g.position.y = b.y + Math.sin(t * 1.3 + b.ph) * .06; b.g.rotation.z = Math.sin(t * 1.1 + b.ph) * .03; });
   var zu = w.zug.userData; zu.t = (zu.t == null ? 20 : zu.t + dt) % 60; var zt = zu.t; w.zug.position.x = zt < 18 ? 66 - Math.pow(18 - zt, 2) * 1.35 : zt < 34 ? 66 : 66 + Math.pow(zt - 34, 2) * 1.1; w.zug.visible = w.zug.position.x < 620;
@@ -968,12 +1013,15 @@ function weltStep(dt, t) {
   var nah = folg ? 85 : w.nah ? w.nah : ch < 90 ? 1e4 : 0;
   w.workers.forEach(function (a) { var r = a.r; r.g.getWorldPosition(P0()); var dx = o.x - PO.x, dz = o.z - PO.z, d = Math.hypot(dx, dz); r.hf.visible = (folg ? d : PO.distanceTo(w.cam.position)) < nah || nah > 1e3; if (!r.hf.visible) return; if (!folg && (LOOP.last + a.box) % 3) return;
     var zurEule = d < 19 && folg; r.mode = zurEule ? r.gruss : r.ruhe; var ziel = r.fest || !zurEule ? (r.fest ? r.basis - r.hf.rotation.y : Math.sin(t * .13 + r.ph) * .3) : Math.max(-1.1, Math.min(1.1, angd(Math.atan2(dx, dz), r.hf.rotation.y))); turn(r.g, ziel, dt * 3); if (r.geige) geigen(r, t); if (d < 60 || !folg) animP(r, t, dt); });
-  w.geher.forEach(function (g) { var a = wegPos(g, g.s), r = g.r, d = Math.hypot(o.x - a.x, o.z - a.z); g.s += dt * g.v; r.g.visible = d < nah; if (!r.g.visible) return; var b = wegPos(g, g.s + .6); r.g.position.set(a.x, 0, a.z); turn(r.g, Math.atan2(b.x - a.x, b.z - a.z), dt * 6); r.mode = 'walk'; if (d < 60 || !folg) animP(r, t, dt); });
+  w.geher.forEach(function (g) { var a = wegPos(g, g.s), r = g.r, d = Math.hypot(o.x - a.x, o.z - a.z), auf = aufStreifen(a), vorne = auf || aufStreifen(wegPos(g, g.s + 1)), zu = vorne && !auf && w.cars.some(function (c) { return aufWeg(c, g); }), warte = zu || vorne && !auf && (faehrt && d < 17 || w.cars.some(function (c) { return Math.hypot(c.g.position.x - a.x, c.g.position.z - a.z) < 12 && c.vv > 1; }));
+    g.x = a.x; g.z = a.z; g.strf = vorne && !zu; if (!warte) g.s += dt * g.v; r.g.visible = d < nah; if (!r.g.visible) return; var b = wegPos(g, g.s + .6); r.g.position.set(a.x, 0, a.z); turn(r.g, Math.atan2(b.x - a.x, b.z - a.z), dt * 6); r.mode = warte ? 'idle' : 'walk'; if (d < 60 || !folg) animP(r, t, dt); });
   // Schatten: folgt der Eule, auf ganze Bildpunkte gerundet, damit die Ränder nicht flimmern
   var hl = folg ? 58 : Math.min(230, Math.max(70, ch * 1.05)), cx = folg ? o.x + Math.cos(OW.hd) * 18 : (CAM.look || o).x, cz = folg ? o.z + Math.sin(OW.hd) * 18 : (CAM.look || o).z, st = hl * 2 / 2048 * 16, c = w.sun.shadow.camera; cx = Math.round(cx / st) * st; cz = Math.round(cz / st) * st; hl = Math.round(hl / 10) * 10;
   if (c.right !== hl) { c.left = c.bottom = -hl; c.right = c.top = hl; c.updateProjectionMatrix(); } w.sun.target.position.set(cx, 0, cz); w.sun.position.set(cx - 150, 260, cz + 170); if (w.q < 3 && (LOOP.last % (folg ? 2 : 6) === 0 || w.snapS)) { w.ren.shadowMap.needsUpdate = true; w.snapS = 0; }
   w.scene.fog.near = 180 + ch * 1.6; w.scene.fog.far = 1300 + ch * 2.5; var nn = folg ? .6 : Math.max(1, ch * .1); if (w.cam.near !== nn) { w.cam.near = nn; w.cam.updateProjectionMatrix(); }
 }
+// Steht ein Auto auf dem Streifen, den der Fussgänger gleich betritt?
+function aufWeg(c, g) { var P = c.g.position, r = c.g.rotation.y; if (Math.hypot(P.x - g.x, P.z - g.z) > 12) return false; for (var k = 0; k < 10; k++) { var p = wegPos(g, g.s + k), x = p.x - P.x, z = p.z - P.z; if (Math.abs(Math.sin(r) * x + Math.cos(r) * z) < 2.7 && Math.abs(Math.cos(r) * x - Math.sin(r) * z) < 1.4) return true; } return false; }
 function angNah(a, b) { return Math.abs(angd(a, b)) < .6; }
 var PO = null; function P0() { return PO = PO || V3(0, 0, 0); }
 function geigen(r, t) { var k = r.k, s = Math.sin(t * 2.6) * .22, y = 2.42 * k; var u = .55 + s; y = 2.84 * k; r.halt[0][0].set(.5 - .62 * u, y - .16, .5 + .78 * u); r.bogen.position.set(.5 - .62 * s, y, .5 + .78 * s); r.bogen.rotation.set(0, .9, 0); }
@@ -981,7 +1029,7 @@ function geigen(r, t) { var k = r.k, s = Math.sin(t * 2.6) * .22, y = 2.42 * k; 
 var TQ = { n: 0, t: 0 }; function tuneQ(ms) { if (window.KEEPQ || document.hidden || ms > 500 || WD.q > 3) return; TQ.n++; TQ.t += ms; if (TQ.n < 70) return; var a = TQ.t / TQ.n; TQ.n = TQ.t = 0; if (a < 36) return; WD.q++; if (WD.q < 3) { WD.ren.setPixelRatio(Math.min(WD.pr, WD.q === 1 ? 1.1 : .8)); resize(); } else WD.sun.castShadow = false; }
 
 // ====================================================================== Owl Town – Englisch-Stadt in 3D
-// Die Eule läuft mit den Pfeiltasten (oder Knöpfen) durch die Stadt. Stufen: Orte finden, Berufe finden,
+// Das Kind fährt mit den Pfeiltasten (oder Knöpfen) durch die Stadt. Stufen: Orte finden, Berufe finden,
 // Wege nach Beschreibung laufen (turn left/right, walk straight on, cross the bridge, take the second exit …).
 // Nach dem Markieren des Ziels: richtiger Weg (rot) und eigener Weg (blau), Fehlerstelle wird erklärt.
 // three.js kommt von jsdelivr (wie die Zeitreise). Rahmen (Stufen, Sterne, Ton) aus werkstatt/spiele/gedaechtnis/bauen.py.
@@ -1434,7 +1482,7 @@ function owlCmd(c) {
   }
 }
 function owlStep(dt) {
-  var o = WD.owl; HELD.mode = OW.mv ? 'run' : OW.tr ? 'walk' : 'idle';
+  var o = WD.owl; HELD.mode = OW.mv || OW.tr ? 'ride' : 'stop';
   if (OW.tr) {
     OW.tr.t = Math.min(1, OW.tr.t + dt * 4.5); var k = OW.tr.t, ease = k * k * (3 - 2 * k);
     OW.hd = OW.tr.a + (OW.tr.b - OW.tr.a) * ease;
@@ -1659,7 +1707,7 @@ function helper() {
   HELP.forEach(function (x) { o += '<tr><td class="ic">' + x[0] + '</td><td><b data-say="' + h(x[1]) + '">' + h(x[1]) + '</b></td><td>' + x[2] + '</td></tr>'; });
   var vs = enVoices();
   if (vs.length) { o += '</table><p class="kl">Stimme: <select id="owVoice">' + vs.map(function (v) { return '<option value="' + h(v.name) + '"' + (VOICE && VOICE.name === v.name ? ' selected' : '') + '>' + h(v.name.replace(/^(Microsoft|Google)\s+/, '')) + ' (' + h(v.lang) + ')</option>'; }).join('') + '</select> <button class="pill" data-x="vt">🔊 Probehören</button></p><table style="display:none">'; }
-  o += '</table><p class="kl">Tasten: ⬆ gehen (gedrückt halten = weiterlaufen) · ⬅ ➡ drehen · ⬇ umdrehen · Leertaste = Ziel markieren<br>Am Anfang stehst du mit dem Rücken zum Gebäude.</p><button class="go" data-x="zu">OK</button></div>';
+  o += '</table><p class="kl">Tasten: ⬆ fahren (gedrückt halten = weiterfahren) · ⬅ ➡ drehen · ⬇ umdrehen · Leertaste = Ziel markieren<br>Am Anfang stehst du mit dem Rücken zum Gebäude.</p><button class="go" data-x="zu">OK</button></div>';
   popup(o, function (b) { if (b.dataset.x === 'vt') { say('Turn left at the second crossing. Then walk straight on.'); return false; } return b.dataset.x === 'zu'; });
   var sel = UI.pop.querySelector('#owVoice');
   if (sel) sel.onchange = function () { var v = enVoices().filter(function (x) { return x.name === sel.value; })[0]; if (v) { VOICE = v; try { localStorage.setItem(VKEY, v.name); } catch (e) {} say('Hello! This is my voice.'); } };
@@ -1742,7 +1790,7 @@ function play(lv, api, li, run) {
     var L0 = LOTS.filter(function (L) { return L.place === 'school'; })[0];
     owlReset(L0.stop, Math.atan2(L0.fz, L0.fx)); nearInfo(L0.stop);
     U.box.querySelector('.mark').hidden = true;
-    U.card.innerHTML = '<div class="hd">🚶 Free walk</div><p class="de">Spaziere frei durch die Stadt. Bleib vor einem Gebäude stehen: Du siehst und hörst seinen englischen Namen.</p>' +
+    U.card.innerHTML = '<div class="hd">🚲 Free ride</div><p class="de">Fahr frei durch die Stadt. Bleib vor einem Gebäude stehen: Du siehst und hörst seinen englischen Namen.</p>' +
       '<p class="de">Wer arbeitet wo? Schau dir die Leute vor den Gebäuden an.</p>';
     api.msg('');
     return;
@@ -1777,16 +1825,16 @@ function play(lv, api, li, run) {
     if (task.typ === 'weg') {
       var st = task.r.steps, hide = lv.listen && !task.show;
       o = '<div class="hd">🧭 Route ' + (k + 1) + ' <small>of ' + N + '</small></div>';
-      if (hide) o += '<p class="de">🎧 Hör gut zu und lauf den Weg. Du kannst so oft hören, wie du willst.</p>';
+      if (hide) o += '<p class="de">🎧 Hör gut zu und fahr den Weg. Du kannst so oft hören, wie du willst.</p>';
       else { o += '<ol class="steps">'; st.forEach(function (s, i) { o += '<li data-i="' + i + '">' + h(s.text) + '</li>'; }); o += '<li class="q">Now you are at the …?</li></ol>'; }
       o += '<div class="row"><button class="go sun" data-x="say">🔊 ' + (hide ? 'Anhören' : 'Vorlesen') + '</button><button class="go alt" data-x="pz" hidden>⏸ Pause</button>' + (lv.listen ? '<button class="go alt" data-x="show">' + (task.show ? 'Text verstecken' : '📄 Text zeigen') + '</button>' : '') + '</div>';
-      o += '<p class="de">Lauf mit den Pfeiltasten. Am Ziel: <b>📍</b> drücken (oder Leertaste).</p>';
+      o += '<p class="de">Fahr mit den Pfeiltasten. Am Ziel: <b>📍</b> drücken (oder Leertaste).</p>';
     } else if (task.typ === 'job') {
       var J = task.job;
       o = jobImg(J[0], 'jb') + '<div class="hd">' + J[1] + ' Where does the <b>' + h(J[0]) + '</b> work? ' + nr + '</div><p class="de">Finde den Ort, wo «' + h(J[0]) + '» arbeitet, und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button></div>';
     } else {
       var P = PLACES[task.place];
-      o = '<div class="hd">' + P.emo + ' Walk to the <b>' + h(P.en) + '</b>. ' + nr + '</div><p class="de">Lies die Schilder. Lauf zum Ort und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button><button class="go alt" data-x="tipp">💡 Tipp</button></div>';
+      o = '<div class="hd">' + P.emo + ' Go to the <b>' + h(P.en) + '</b>. ' + nr + '</div><p class="de">Lies die Schilder. Fahr zum Ort und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button><button class="go alt" data-x="tipp">💡 Tipp</button></div>';
     }
     U.card.innerHTML = o;
     U.card.onclick = function (e) {
@@ -1814,7 +1862,7 @@ function play(lv, api, li, run) {
       if (!(lv.listen ? sayList(sent, .78, 1600, 0, zeig) : sayList(sent, .88, 600, 0, zeig))) { task.show = true; showTask(); toast('Vorlesen geht auf diesem Gerät nicht – lies den Text.'); }
     }
     else if (task.typ === 'job') say('Where does the ' + task.job[0] + ' work?');
-    else say('Walk to the ' + PLACES[task.place].en + '.');
+    else say('Go to the ' + PLACES[task.place].en + '.');
   }
 
   function check(L) {
@@ -1875,13 +1923,13 @@ function explain(r, kid, L) {
     return { step: s, node: kid[kid.length - 1], why: 'Hier bist du stehen geblieben – das Ziel ist noch weiter. ' + (s === last ? 'Zähle die Gebäude auf der ' + (fin.side === 'L' ? 'linken' : 'rechten') + ' Seite: «the ' + ORD[fin.ord - 1] + ' building» = das ' + ORDDE[fin.ord - 1] + ' Gebäude.' : 'Lies den Satz nochmals genau.') };
   }
   if (d >= sol.length) {
-    return { step: last, node: sol[sol.length - 1], why: 'Du bist zu weit gegangen. «the ' + ORD[fin.ord - 1] + ' building on your ' + DIR[fin.side] + '» = das ' + ORDDE[fin.ord - 1] + ' Gebäude ' + DIRDE[fin.side] + '.' };
+    return { step: last, node: sol[sol.length - 1], why: 'Du bist zu weit gefahren. «the ' + ORD[fin.ord - 1] + ' building on your ' + DIR[fin.side] + '» = das ' + ORDDE[fin.ord - 1] + ' Gebäude ' + DIRDE[fin.side] + '.' };
   }
   var at = sol[d - 1], step = r.stepOf[d - 1], st = r.steps[step], n = NODES[at];
   var inH = d - 2 >= 0 ? hdOf(sol[d - 2], at, true) : r.face;
   var want = rel(inH, hdOf(at, sol[d])), did = rel(inH, hdOf(at, kid[d]));
   if (d - 1 === 0) {
-    return { step: 0, node: at, why: 'Am Anfang stehst du mit dem Rücken zum Gebäude. «turn ' + DIR[st.turn] + '» heisst ' + DIRDE[st.turn] + '. Du bist ' + DIRDE[did] + ' gegangen.' };
+    return { step: 0, node: at, why: 'Am Anfang stehst du mit dem Rücken zum Gebäude. «turn ' + DIR[st.turn] + '» heisst ' + DIRDE[st.turn] + '. Du bist ' + DIRDE[did] + ' gefahren.' };
   }
   if (n.t === 'R') {
     var entry = sol.indexOf(sol.filter(function (x) { return NODES[x].t === 'R'; })[0]), kEx = 0;
@@ -1892,9 +1940,9 @@ function explain(r, kid, L) {
   if (st.t === 'turn' && want === 'S') {
     return { step: step, node: at, why: 'Hier bist du schon abgebogen. Das war erst die ' + (r.crossNo[d - 1] || 1) + '. Kreuzung. «at the ' + ORD[st.n - 1] + ' crossing» = bei der ' + ORDDE[st.n - 1] + ' Kreuzung. Zähle die Kreuzungen!' };
   }
-  if (want === 'S') return { step: step, node: at, why: 'Hier musst du geradeaus gehen («walk straight on»). Du bist ' + DIRDE[did] + ' gegangen.' };
-  if (did === 'S') return { step: step, node: at, why: 'Hier musst du abbiegen: «turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist geradeaus gegangen.' + (st.t === 'turn' && st.n > 1 ? ' Das ist die ' + ORDDE[st.n - 1] + ' Kreuzung.' : '') };
-  return { step: step, node: at, why: '«turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist ' + DIRDE[did] + ' gegangen. Tipp: Links ist, wo der Daumen der linken Hand ein «L» macht.' };
+  if (want === 'S') return { step: step, node: at, why: 'Hier musst du geradeaus fahren («walk straight on»). Du bist ' + DIRDE[did] + ' gefahren.' };
+  if (did === 'S') return { step: step, node: at, why: 'Hier musst du abbiegen: «turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist geradeaus gefahren.' + (st.t === 'turn' && st.n > 1 ? ' Das ist die ' + ORDDE[st.n - 1] + ' Kreuzung.' : '') };
+  return { step: step, node: at, why: '«turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist ' + DIRDE[did] + ' gefahren. Tipp: Links ist, wo der Daumen der linken Hand ein «L» macht.' };
 }
 function hdOf(a, b, end) { var e = EMAP[a + '>' + b]; if (!e) { var A = NODES[a], B = NODES[b]; return Math.atan2(B.z - A.z, B.x - A.x); } return end ? e.h1 : e.h0; }
 
@@ -1931,7 +1979,7 @@ function sternFortschritt(api, li) {
 }
 function freeWalk() {
   stopAll(); RUN++; CUR = -1; KN.level(null);
-  app.innerHTML = '<div class="top"><button class="pill" data-back>← Town</button><span class="t">Free walk</span>' + sndBtn() + '</div><div class="msg" id="msg"></div><div class="stage" id="stage"></div>';
+  app.innerHTML = '<div class="top"><button class="pill" data-back>← Town</button><span class="t">Free ride</span>' + sndBtn() + '</div><div class="msg" id="msg"></div><div class="stage" id="stage"></div>';
   app.querySelector('[data-back]').onclick = menu;
   var stage = document.getElementById('stage'), msgEl = document.getElementById('msg');
   G.play({ typ: 'frei' }, { stage: stage, msg: function (t) { msgEl.innerHTML = t; }, later: function (fn, ms) { setTimeout(fn, ms); }, answer: function () { return true; } }, -1);
@@ -1940,15 +1988,15 @@ function freeWalk() {
 // Start und Auswahl in der 3D-Welt, wie bei «Emergency heroes» (Spiel der Lehrerin):
 //   intro()  die vier Kinder stehen vor der Schule, man wählt eines aus («Who are you?») und drückt «Start»
 //   hub()    die Stadt von oben: Über jedem Ort dreht sich ein Würfel mit der Nummer einer Stufe; unten die Karten mit den Sternen
-// Das gewählte Kind läuft danach durch die Stadt (WD.owl = Platz der Spielfigur). Die Aufgaben stehen in owl-town.js.
-var KIND = [ // n = Name, m = Aussehen (figuren.py, BERUFE), sack = Farben des Rucksacks
-  { n: 'Mia', m: 'Mia', sack: [0x1fa7a0, 0x17807a] }, { n: 'Leo', m: 'Leo', sack: [0x3f8f4e, 0x2f6e3c] },
-  { n: 'Zoe', m: 'Zoe', sack: [0xf3c64a, 0xd8a326] }, { n: 'Sam', m: 'Sam', sack: [0x33507e, 0x263d62] }
+// Das gewählte Kind fährt danach mit dem Fahrrad durch die Stadt (WD.owl = Platz der Spielfigur). Die Aufgaben stehen in owl-town.js.
+var KIND = [ // n = Name, m = Aussehen (figuren.py, BERUFE), sack = Farben des Rucksacks, rad = Farben von Fahrrad und Helm
+  { n: 'Mia', m: 'Mia', sack: [0x1fa7a0, 0x17807a], rad: [0xd8492f, 0xf4efe4] }, { n: 'Leo', m: 'Leo', sack: [0x3f8f4e, 0x2f6e3c], rad: [0x2f7fd0, 0xf4efe4] },
+  { n: 'Zoe', m: 'Zoe', sack: [0xf3c64a, 0xd8a326], rad: [0x8a5cc0, 0xf4efe4] }, { n: 'Sam', m: 'Sam', sack: [0x33507e, 0x263d62], rad: [0xf0a020, 0x2b3a4a] }
 ];
-var HELD = { mode: 'idle', da: false, joy: 0 }, HUB = { an: false, sel: 0 }, BILDK = {};
+var HELD = { mode: 'idle', da: false, joy: 0, off: 0, neig: 0, hd: 0, weg: 0, x: 0, z: 0 }, HUB = { an: false, sel: 0 }, BILDK = {};
 function heldNr() { var k = typeof ST !== 'undefined' ? +ST.kind : 0; return KIND[k] ? k : 0; }
 
-// Wo in der Stadt welche Stufe sitzt: Ort oder Punkt [x, z, Höhe]; die letzte ist «Free walk»
+// Wo in der Stadt welche Stufe sitzt: Ort oder Punkt [x, z, Höhe]; die letzte ist «Free ride»
 var HUBORT = ['library', 'firestation', 'postoffice', [209, 52, 4], 'KREISEL', 'court', 'park'], HUBCOL = ['#3f8fd0', '#e0662f', '#c2458a', '#8a5cc0', '#d8492f', '#1f9a8f', '#c4952f'];
 function hubPunkt(i) {
   var o = HUBORT[i]; if (o === 'KREISEL') return { x: RBX, z: RBZ, h: 4 }; if (typeof o !== 'string') return { x: o[0], z: o[1], h: o[2] };
@@ -1962,7 +2010,7 @@ function kinderBauen(w) {
   w.kinder = KIND.map(function (K, i) {
     var x = (i - 1.5) * 2.15, r = person(g, x, w.platzZ, { m: K.m }), b = K.n === 'Zoe' ? grp(r.back, -.3, r.J[0].y + .02, .02) : grp(r.back, 0, r.J[2].y + .02, -.27); r.k = r.J[2].y / 2.25; r.x0 = x; r.hf = g; r.ph = i * 1.7; r.sg = i % 2 ? 1 : -1; r.sack = b;
     b.scale.setScalar(r.k); if (K.n === 'Zoe') { rb(b, .15, .34, .42, K.sack[0], 0, 0, 0, .06, 'soft'); rb(b, .17, .18, .44, K.sack[1], 0, .09, 0, .05, 'soft'); } else { rb(b, .56, .7, .26, K.sack[0], 0, 0, 0, .11, 'soft'); rb(b, .44, .3, .12, K.sack[1], 0, -.14, -.16, .05, 'soft'); rb(b, .5, .1, .28, K.sack[1], 0, .25, -.01, .05, 'soft'); bx(b, .1, .03, .02, 0xf4f1e8, 0, -.04, -.225); } // Zoe: Umhängetasche, damit man die langen Haare sieht
-    backeFigur(r); return r;
+    backeFigur(r); r.helm = velohelm(r, K.rad[0], K.rad[1]); r.rad = fahrrad(w.owl.userData.body, K.rad[0], K.rad[1], r.rq = (r.la + r.lb) / 1.42); return r;
   });
   w.eule = owlMesh(); w.eule.userData.body.userData.dyn = true; bake(w.eule.userData.body); g.add(w.eule); w.eule.position.set(5.6, 0, w.platzZ - .3); w.eule.rotation.y = -.25; w.eule.scale.setScalar(.82);
   // Würfel über den Orten
@@ -1980,13 +2028,18 @@ function kinderStellen(imSpiel) {
   var h = heldNr(), w = WD; w.imSpiel = imSpiel;
   w.kinder.forEach(function (r, i) {
     var mit = imSpiel && i === h, p = mit ? w.owl.userData.body : w.platz; if (r.g.parent !== p) p.add(r.g);
-    r.g.position.set(mit ? 0 : r.x0, 0, mit ? 0 : w.platzZ); r.g.rotation.y = 0; r.g.visible = mit || !imSpiel; if (mit) { r.mode = 'idle'; r.t = null; }
+    r.rad.g.visible = r.helm.visible = mit; r.b.position.z = r.bz = 0; r.c = r.qa = r.py = null; r.tritt = 1.2; radStep(r.rad, r.tritt, 0);
+    r.g.position.set(mit ? 0 : r.x0, 0, mit ? 0 : w.platzZ); r.g.rotation.y = 0; r.g.visible = mit || !imSpiel; if (mit) { r.mode = 'stop'; r.t = null; }
   });
   w.eule.visible = !imSpiel; w.workers.forEach(function (a) { if (a.place === 'school') a.r.g.visible = imSpiel; }); // die Lehrerin steht sonst hinter den Kindern
 }
 function kinderStep(dt, t) {
   var w = WD, h = heldNr(), n = performance.now();
-  if (w.imSpiel) { var r = w.kinder[h]; r.mode = n < HELD.joy ? 'joy' : HELD.mode; animP(r, t, dt); return; }
+  if (w.imSpiel) { // fährt rechts auf der Strasse, legt sich in die Kurve; die Pedale drehen sich mit dem Weg
+    var r = w.kinder[h], o = w.owl.position, b = w.owl.userData.body, los = HELD.mode === 'ride', ds = Math.hypot(o.x - HELD.x, o.z - HELD.z), dr = angd(OW.hd, HELD.hd) / Math.max(.001, dt); if (ds > 4) ds = 0; HELD.x = o.x; HELD.z = o.z; HELD.hd = OW.hd; HELD.weg += ds; r.tritt = (r.tritt + ds * .55) % 6.2832;
+    HELD.off += ((OW.tr ? .7 : 1.7) - HELD.off) * Math.min(1, dt * 7); HELD.neig += ((los ? Math.max(-.26, Math.min(.26, dr * .12)) : .05) - HELD.neig) * Math.min(1, dt * 8);
+    b.position.x = -HELD.off; b.rotation.z = HELD.neig; r.mode = los ? 'ride' : n < HELD.joy ? 'radjoy' : 'stop'; radStep(r.rad, r.tritt, HELD.weg); animP(r, t, dt); return;
+  }
   if (w.cam.position.y > 60) { if (LOOP.last % 3) return; dt *= 3; }
   w.kinder.forEach(function (r, i) {
     r.mode = i === h ? (n < HELD.joy ? 'joy' : HELD.feier ? 'joy' : 'wave') : HELD.feier ? 'clap' : ['hips', 'idle', 'hips', 'idle'][i];
@@ -2019,7 +2072,7 @@ function mitWelt(fn) {
 }
 function buehne(cls, html) {
   app.innerHTML = '<div class="owbox buehne ' + cls + '"></div>' + html; var b = app.querySelector('.owbox'); b.appendChild(WD.el);
-  clearMarks(); UI = null; KEYH = null; OW.onArrive = OW.onBump = null; HELD.mode = 'idle'; HELD.feier = false; LABELS = 'nie'; WD.workers.forEach(function (w) { w.lb.visible = false; });
+  clearMarks(); UI = null; KEYH = null; OW.onArrive = OW.onBump = null; HELD.mode = 'stop'; HELD.feier = false; LABELS = 'nie'; WD.workers.forEach(function (w) { w.lb.visible = false; });
   var L = WD.platzL; owlReset(L.stop, Math.atan2(L.fz, L.fx)); OW.lock = true; OW.held = false; kinderStellen(false); HUB.an = false; WD.pins.visible = false; WD.tipp = null; WD.nah = 0; return b;
 }
 // Kamera vor den vier Kindern; frei = [verdeckt rechts, verdeckt unten]
@@ -2034,7 +2087,7 @@ function verdeckt(sel) { return function (W, H) { var p = app.querySelector(sel)
 function intro() {
   mitWelt(function () {
     buehne('b-start', '<div class="top w-top"><span style="flex:1"></span>' + sndBtn() + '</div><div class="w-titel"><span>Owl</span> <span>Town</span></div>' +
-      '<div class="w-panel"><h2>Who are you?</h2><p>Wähle ein Kind. Es läuft mit dir durch die Stadt.</p><div class="w-wahl">' + KIND.map(function (K, i) { return '<button data-kind="' + i + '"><span class="w-foto" data-foto="' + i + '"></span><b>I’m ' + K.n + '.</b></button>'; }).join('') + '</div><button class="w-go" data-los>Start</button></div>');
+      '<div class="w-panel"><h2>Who are you?</h2><p>Wähle ein Kind. Es fährt mit dir durch die Stadt.</p><div class="w-wahl">' + KIND.map(function (K, i) { return '<button data-kind="' + i + '"><span class="w-foto" data-foto="' + i + '"></span><b>I’m ' + K.n + '.</b></button>'; }).join('') + '</div><button class="w-go" data-los>Start</button></div>');
     app.querySelectorAll('[data-kind]').forEach(function (b, i) { b.onclick = function () { wahl(i, true); }; });
     app.querySelector('[data-los]').onclick = function () { tone(520, .08); tone(780, .14); HELD.da = true; stopSay(); hub(); };
     WD.tipp = function (x, y) { var best = -1, bd = 90, W = WD.el.clientWidth, H = WD.el.clientHeight; WD.kinder.forEach(function (r, i) { var v = r.g.localToWorld(V3(0, 1.7, 0)).project(WD.cam), d = Math.hypot((v.x + 1) / 2 * W - x, ((1 - v.y) / 2 * H - y) * .5); if (d < bd) { bd = d; best = i; } }); if (best >= 0) wahl(best, true); };
@@ -2047,7 +2100,7 @@ function wahl(i, laut) {
 }
 
 // ---------------------------------------------------------------------- Auswahl: die Stadt von oben
-function hubStufen() { return G.levels.concat([{ name: 'Free walk', info: 'Frei spazieren, die Leute treffen und Wörter hören', frei: true }]); }
+function hubStufen() { return G.levels.concat([{ name: 'Free ride', info: 'Frei herumfahren, die Leute treffen und Wörter hören', frei: true }]); }
 function hubSterne(i) { var s = KN.sterne('Stufe ' + (i + 1)), mx = +AW.max || 3; return [Math.min(s.have, mx), mx]; }
 function wuerfelBild(i, an) {
   var frei = i >= G.levels.length, fertig = !frei && hubSterne(i)[0] >= hubSterne(i)[1];

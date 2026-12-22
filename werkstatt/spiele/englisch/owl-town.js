@@ -1,5 +1,5 @@
 // ====================================================================== Owl Town – Englisch-Stadt in 3D
-// Die Eule läuft mit den Pfeiltasten (oder Knöpfen) durch die Stadt. Stufen: Orte finden, Berufe finden,
+// Das Kind fährt mit den Pfeiltasten (oder Knöpfen) durch die Stadt. Stufen: Orte finden, Berufe finden,
 // Wege nach Beschreibung laufen (turn left/right, walk straight on, cross the bridge, take the second exit …).
 // Nach dem Markieren des Ziels: richtiger Weg (rot) und eigener Weg (blau), Fehlerstelle wird erklärt.
 // three.js kommt von jsdelivr (wie die Zeitreise). Rahmen (Stufen, Sterne, Ton) aus werkstatt/spiele/gedaechtnis/bauen.py.
@@ -452,7 +452,7 @@ function owlCmd(c) {
   }
 }
 function owlStep(dt) {
-  var o = WD.owl; HELD.mode = OW.mv ? 'run' : OW.tr ? 'walk' : 'idle';
+  var o = WD.owl; HELD.mode = OW.mv || OW.tr ? 'ride' : 'stop';
   if (OW.tr) {
     OW.tr.t = Math.min(1, OW.tr.t + dt * 4.5); var k = OW.tr.t, ease = k * k * (3 - 2 * k);
     OW.hd = OW.tr.a + (OW.tr.b - OW.tr.a) * ease;
@@ -677,7 +677,7 @@ function helper() {
   HELP.forEach(function (x) { o += '<tr><td class="ic">' + x[0] + '</td><td><b data-say="' + h(x[1]) + '">' + h(x[1]) + '</b></td><td>' + x[2] + '</td></tr>'; });
   var vs = enVoices();
   if (vs.length) { o += '</table><p class="kl">Stimme: <select id="owVoice">' + vs.map(function (v) { return '<option value="' + h(v.name) + '"' + (VOICE && VOICE.name === v.name ? ' selected' : '') + '>' + h(v.name.replace(/^(Microsoft|Google)\s+/, '')) + ' (' + h(v.lang) + ')</option>'; }).join('') + '</select> <button class="pill" data-x="vt">🔊 Probehören</button></p><table style="display:none">'; }
-  o += '</table><p class="kl">Tasten: ⬆ gehen (gedrückt halten = weiterlaufen) · ⬅ ➡ drehen · ⬇ umdrehen · Leertaste = Ziel markieren<br>Am Anfang stehst du mit dem Rücken zum Gebäude.</p><button class="go" data-x="zu">OK</button></div>';
+  o += '</table><p class="kl">Tasten: ⬆ fahren (gedrückt halten = weiterfahren) · ⬅ ➡ drehen · ⬇ umdrehen · Leertaste = Ziel markieren<br>Am Anfang stehst du mit dem Rücken zum Gebäude.</p><button class="go" data-x="zu">OK</button></div>';
   popup(o, function (b) { if (b.dataset.x === 'vt') { say('Turn left at the second crossing. Then walk straight on.'); return false; } return b.dataset.x === 'zu'; });
   var sel = UI.pop.querySelector('#owVoice');
   if (sel) sel.onchange = function () { var v = enVoices().filter(function (x) { return x.name === sel.value; })[0]; if (v) { VOICE = v; try { localStorage.setItem(VKEY, v.name); } catch (e) {} say('Hello! This is my voice.'); } };
@@ -760,7 +760,7 @@ function play(lv, api, li, run) {
     var L0 = LOTS.filter(function (L) { return L.place === 'school'; })[0];
     owlReset(L0.stop, Math.atan2(L0.fz, L0.fx)); nearInfo(L0.stop);
     U.box.querySelector('.mark').hidden = true;
-    U.card.innerHTML = '<div class="hd">🚶 Free walk</div><p class="de">Spaziere frei durch die Stadt. Bleib vor einem Gebäude stehen: Du siehst und hörst seinen englischen Namen.</p>' +
+    U.card.innerHTML = '<div class="hd">🚲 Free ride</div><p class="de">Fahr frei durch die Stadt. Bleib vor einem Gebäude stehen: Du siehst und hörst seinen englischen Namen.</p>' +
       '<p class="de">Wer arbeitet wo? Schau dir die Leute vor den Gebäuden an.</p>';
     api.msg('');
     return;
@@ -795,16 +795,16 @@ function play(lv, api, li, run) {
     if (task.typ === 'weg') {
       var st = task.r.steps, hide = lv.listen && !task.show;
       o = '<div class="hd">🧭 Route ' + (k + 1) + ' <small>of ' + N + '</small></div>';
-      if (hide) o += '<p class="de">🎧 Hör gut zu und lauf den Weg. Du kannst so oft hören, wie du willst.</p>';
+      if (hide) o += '<p class="de">🎧 Hör gut zu und fahr den Weg. Du kannst so oft hören, wie du willst.</p>';
       else { o += '<ol class="steps">'; st.forEach(function (s, i) { o += '<li data-i="' + i + '">' + h(s.text) + '</li>'; }); o += '<li class="q">Now you are at the …?</li></ol>'; }
       o += '<div class="row"><button class="go sun" data-x="say">🔊 ' + (hide ? 'Anhören' : 'Vorlesen') + '</button><button class="go alt" data-x="pz" hidden>⏸ Pause</button>' + (lv.listen ? '<button class="go alt" data-x="show">' + (task.show ? 'Text verstecken' : '📄 Text zeigen') + '</button>' : '') + '</div>';
-      o += '<p class="de">Lauf mit den Pfeiltasten. Am Ziel: <b>📍</b> drücken (oder Leertaste).</p>';
+      o += '<p class="de">Fahr mit den Pfeiltasten. Am Ziel: <b>📍</b> drücken (oder Leertaste).</p>';
     } else if (task.typ === 'job') {
       var J = task.job;
       o = jobImg(J[0], 'jb') + '<div class="hd">' + J[1] + ' Where does the <b>' + h(J[0]) + '</b> work? ' + nr + '</div><p class="de">Finde den Ort, wo «' + h(J[0]) + '» arbeitet, und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button></div>';
     } else {
       var P = PLACES[task.place];
-      o = '<div class="hd">' + P.emo + ' Walk to the <b>' + h(P.en) + '</b>. ' + nr + '</div><p class="de">Lies die Schilder. Lauf zum Ort und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button><button class="go alt" data-x="tipp">💡 Tipp</button></div>';
+      o = '<div class="hd">' + P.emo + ' Go to the <b>' + h(P.en) + '</b>. ' + nr + '</div><p class="de">Lies die Schilder. Fahr zum Ort und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button><button class="go alt" data-x="tipp">💡 Tipp</button></div>';
     }
     U.card.innerHTML = o;
     U.card.onclick = function (e) {
@@ -832,7 +832,7 @@ function play(lv, api, li, run) {
       if (!(lv.listen ? sayList(sent, .78, 1600, 0, zeig) : sayList(sent, .88, 600, 0, zeig))) { task.show = true; showTask(); toast('Vorlesen geht auf diesem Gerät nicht – lies den Text.'); }
     }
     else if (task.typ === 'job') say('Where does the ' + task.job[0] + ' work?');
-    else say('Walk to the ' + PLACES[task.place].en + '.');
+    else say('Go to the ' + PLACES[task.place].en + '.');
   }
 
   function check(L) {
@@ -893,13 +893,13 @@ function explain(r, kid, L) {
     return { step: s, node: kid[kid.length - 1], why: 'Hier bist du stehen geblieben – das Ziel ist noch weiter. ' + (s === last ? 'Zähle die Gebäude auf der ' + (fin.side === 'L' ? 'linken' : 'rechten') + ' Seite: «the ' + ORD[fin.ord - 1] + ' building» = das ' + ORDDE[fin.ord - 1] + ' Gebäude.' : 'Lies den Satz nochmals genau.') };
   }
   if (d >= sol.length) {
-    return { step: last, node: sol[sol.length - 1], why: 'Du bist zu weit gegangen. «the ' + ORD[fin.ord - 1] + ' building on your ' + DIR[fin.side] + '» = das ' + ORDDE[fin.ord - 1] + ' Gebäude ' + DIRDE[fin.side] + '.' };
+    return { step: last, node: sol[sol.length - 1], why: 'Du bist zu weit gefahren. «the ' + ORD[fin.ord - 1] + ' building on your ' + DIR[fin.side] + '» = das ' + ORDDE[fin.ord - 1] + ' Gebäude ' + DIRDE[fin.side] + '.' };
   }
   var at = sol[d - 1], step = r.stepOf[d - 1], st = r.steps[step], n = NODES[at];
   var inH = d - 2 >= 0 ? hdOf(sol[d - 2], at, true) : r.face;
   var want = rel(inH, hdOf(at, sol[d])), did = rel(inH, hdOf(at, kid[d]));
   if (d - 1 === 0) {
-    return { step: 0, node: at, why: 'Am Anfang stehst du mit dem Rücken zum Gebäude. «turn ' + DIR[st.turn] + '» heisst ' + DIRDE[st.turn] + '. Du bist ' + DIRDE[did] + ' gegangen.' };
+    return { step: 0, node: at, why: 'Am Anfang stehst du mit dem Rücken zum Gebäude. «turn ' + DIR[st.turn] + '» heisst ' + DIRDE[st.turn] + '. Du bist ' + DIRDE[did] + ' gefahren.' };
   }
   if (n.t === 'R') {
     var entry = sol.indexOf(sol.filter(function (x) { return NODES[x].t === 'R'; })[0]), kEx = 0;
@@ -910,9 +910,9 @@ function explain(r, kid, L) {
   if (st.t === 'turn' && want === 'S') {
     return { step: step, node: at, why: 'Hier bist du schon abgebogen. Das war erst die ' + (r.crossNo[d - 1] || 1) + '. Kreuzung. «at the ' + ORD[st.n - 1] + ' crossing» = bei der ' + ORDDE[st.n - 1] + ' Kreuzung. Zähle die Kreuzungen!' };
   }
-  if (want === 'S') return { step: step, node: at, why: 'Hier musst du geradeaus gehen («walk straight on»). Du bist ' + DIRDE[did] + ' gegangen.' };
-  if (did === 'S') return { step: step, node: at, why: 'Hier musst du abbiegen: «turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist geradeaus gegangen.' + (st.t === 'turn' && st.n > 1 ? ' Das ist die ' + ORDDE[st.n - 1] + ' Kreuzung.' : '') };
-  return { step: step, node: at, why: '«turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist ' + DIRDE[did] + ' gegangen. Tipp: Links ist, wo der Daumen der linken Hand ein «L» macht.' };
+  if (want === 'S') return { step: step, node: at, why: 'Hier musst du geradeaus fahren («walk straight on»). Du bist ' + DIRDE[did] + ' gefahren.' };
+  if (did === 'S') return { step: step, node: at, why: 'Hier musst du abbiegen: «turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist geradeaus gefahren.' + (st.t === 'turn' && st.n > 1 ? ' Das ist die ' + ORDDE[st.n - 1] + ' Kreuzung.' : '') };
+  return { step: step, node: at, why: '«turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist ' + DIRDE[did] + ' gefahren. Tipp: Links ist, wo der Daumen der linken Hand ein «L» macht.' };
 }
 function hdOf(a, b, end) { var e = EMAP[a + '>' + b]; if (!e) { var A = NODES[a], B = NODES[b]; return Math.atan2(B.z - A.z, B.x - A.x); } return end ? e.h1 : e.h0; }
 
@@ -949,7 +949,7 @@ function sternFortschritt(api, li) {
 }
 function freeWalk() {
   stopAll(); RUN++; CUR = -1; KN.level(null);
-  app.innerHTML = '<div class="top"><button class="pill" data-back>← Town</button><span class="t">Free walk</span>' + sndBtn() + '</div><div class="msg" id="msg"></div><div class="stage" id="stage"></div>';
+  app.innerHTML = '<div class="top"><button class="pill" data-back>← Town</button><span class="t">Free ride</span>' + sndBtn() + '</div><div class="msg" id="msg"></div><div class="stage" id="stage"></div>';
   app.querySelector('[data-back]').onclick = menu;
   var stage = document.getElementById('stage'), msgEl = document.getElementById('msg');
   G.play({ typ: 'frei' }, { stage: stage, msg: function (t) { msgEl.innerHTML = t; }, later: function (fn, ms) { setTimeout(fn, ms); }, answer: function () { return true; } }, -1);

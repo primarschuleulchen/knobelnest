@@ -1,15 +1,15 @@
 // Start und Auswahl in der 3D-Welt, wie bei «Emergency heroes» (Spiel der Lehrerin):
 //   intro()  die vier Kinder stehen vor der Schule, man wählt eines aus («Who are you?») und drückt «Start»
 //   hub()    die Stadt von oben: Über jedem Ort dreht sich ein Würfel mit der Nummer einer Stufe; unten die Karten mit den Sternen
-// Das gewählte Kind läuft danach durch die Stadt (WD.owl = Platz der Spielfigur). Die Aufgaben stehen in owl-town.js.
-var KIND = [ // n = Name, m = Aussehen (figuren.py, BERUFE), sack = Farben des Rucksacks
-  { n: 'Mia', m: 'Mia', sack: [0x1fa7a0, 0x17807a] }, { n: 'Leo', m: 'Leo', sack: [0x3f8f4e, 0x2f6e3c] },
-  { n: 'Zoe', m: 'Zoe', sack: [0xf3c64a, 0xd8a326] }, { n: 'Sam', m: 'Sam', sack: [0x33507e, 0x263d62] }
+// Das gewählte Kind fährt danach mit dem Fahrrad durch die Stadt (WD.owl = Platz der Spielfigur). Die Aufgaben stehen in owl-town.js.
+var KIND = [ // n = Name, m = Aussehen (figuren.py, BERUFE), sack = Farben des Rucksacks, rad = Farben von Fahrrad und Helm
+  { n: 'Mia', m: 'Mia', sack: [0x1fa7a0, 0x17807a], rad: [0xd8492f, 0xf4efe4] }, { n: 'Leo', m: 'Leo', sack: [0x3f8f4e, 0x2f6e3c], rad: [0x2f7fd0, 0xf4efe4] },
+  { n: 'Zoe', m: 'Zoe', sack: [0xf3c64a, 0xd8a326], rad: [0x8a5cc0, 0xf4efe4] }, { n: 'Sam', m: 'Sam', sack: [0x33507e, 0x263d62], rad: [0xf0a020, 0x2b3a4a] }
 ];
-var HELD = { mode: 'idle', da: false, joy: 0 }, HUB = { an: false, sel: 0 }, BILDK = {};
+var HELD = { mode: 'idle', da: false, joy: 0, off: 0, neig: 0, hd: 0, weg: 0, x: 0, z: 0 }, HUB = { an: false, sel: 0 }, BILDK = {};
 function heldNr() { var k = typeof ST !== 'undefined' ? +ST.kind : 0; return KIND[k] ? k : 0; }
 
-// Wo in der Stadt welche Stufe sitzt: Ort oder Punkt [x, z, Höhe]; die letzte ist «Free walk»
+// Wo in der Stadt welche Stufe sitzt: Ort oder Punkt [x, z, Höhe]; die letzte ist «Free ride»
 var HUBORT = ['library', 'firestation', 'postoffice', [209, 52, 4], 'KREISEL', 'court', 'park'], HUBCOL = ['#3f8fd0', '#e0662f', '#c2458a', '#8a5cc0', '#d8492f', '#1f9a8f', '#c4952f'];
 function hubPunkt(i) {
   var o = HUBORT[i]; if (o === 'KREISEL') return { x: RBX, z: RBZ, h: 4 }; if (typeof o !== 'string') return { x: o[0], z: o[1], h: o[2] };
@@ -23,7 +23,7 @@ function kinderBauen(w) {
   w.kinder = KIND.map(function (K, i) {
     var x = (i - 1.5) * 2.15, r = person(g, x, w.platzZ, { m: K.m }), b = K.n === 'Zoe' ? grp(r.back, -.3, r.J[0].y + .02, .02) : grp(r.back, 0, r.J[2].y + .02, -.27); r.k = r.J[2].y / 2.25; r.x0 = x; r.hf = g; r.ph = i * 1.7; r.sg = i % 2 ? 1 : -1; r.sack = b;
     b.scale.setScalar(r.k); if (K.n === 'Zoe') { rb(b, .15, .34, .42, K.sack[0], 0, 0, 0, .06, 'soft'); rb(b, .17, .18, .44, K.sack[1], 0, .09, 0, .05, 'soft'); } else { rb(b, .56, .7, .26, K.sack[0], 0, 0, 0, .11, 'soft'); rb(b, .44, .3, .12, K.sack[1], 0, -.14, -.16, .05, 'soft'); rb(b, .5, .1, .28, K.sack[1], 0, .25, -.01, .05, 'soft'); bx(b, .1, .03, .02, 0xf4f1e8, 0, -.04, -.225); } // Zoe: Umhängetasche, damit man die langen Haare sieht
-    backeFigur(r); return r;
+    backeFigur(r); r.helm = velohelm(r, K.rad[0], K.rad[1]); r.rad = fahrrad(w.owl.userData.body, K.rad[0], K.rad[1], r.rq = (r.la + r.lb) / 1.42); return r;
   });
   w.eule = owlMesh(); w.eule.userData.body.userData.dyn = true; bake(w.eule.userData.body); g.add(w.eule); w.eule.position.set(5.6, 0, w.platzZ - .3); w.eule.rotation.y = -.25; w.eule.scale.setScalar(.82);
   // Würfel über den Orten
@@ -41,13 +41,18 @@ function kinderStellen(imSpiel) {
   var h = heldNr(), w = WD; w.imSpiel = imSpiel;
   w.kinder.forEach(function (r, i) {
     var mit = imSpiel && i === h, p = mit ? w.owl.userData.body : w.platz; if (r.g.parent !== p) p.add(r.g);
-    r.g.position.set(mit ? 0 : r.x0, 0, mit ? 0 : w.platzZ); r.g.rotation.y = 0; r.g.visible = mit || !imSpiel; if (mit) { r.mode = 'idle'; r.t = null; }
+    r.rad.g.visible = r.helm.visible = mit; r.b.position.z = r.bz = 0; r.c = r.qa = r.py = null; r.tritt = 1.2; radStep(r.rad, r.tritt, 0);
+    r.g.position.set(mit ? 0 : r.x0, 0, mit ? 0 : w.platzZ); r.g.rotation.y = 0; r.g.visible = mit || !imSpiel; if (mit) { r.mode = 'stop'; r.t = null; }
   });
   w.eule.visible = !imSpiel; w.workers.forEach(function (a) { if (a.place === 'school') a.r.g.visible = imSpiel; }); // die Lehrerin steht sonst hinter den Kindern
 }
 function kinderStep(dt, t) {
   var w = WD, h = heldNr(), n = performance.now();
-  if (w.imSpiel) { var r = w.kinder[h]; r.mode = n < HELD.joy ? 'joy' : HELD.mode; animP(r, t, dt); return; }
+  if (w.imSpiel) { // fährt rechts auf der Strasse, legt sich in die Kurve; die Pedale drehen sich mit dem Weg
+    var r = w.kinder[h], o = w.owl.position, b = w.owl.userData.body, los = HELD.mode === 'ride', ds = Math.hypot(o.x - HELD.x, o.z - HELD.z), dr = angd(OW.hd, HELD.hd) / Math.max(.001, dt); if (ds > 4) ds = 0; HELD.x = o.x; HELD.z = o.z; HELD.hd = OW.hd; HELD.weg += ds; r.tritt = (r.tritt + ds * .55) % 6.2832;
+    HELD.off += ((OW.tr ? .7 : 1.7) - HELD.off) * Math.min(1, dt * 7); HELD.neig += ((los ? Math.max(-.26, Math.min(.26, dr * .12)) : .05) - HELD.neig) * Math.min(1, dt * 8);
+    b.position.x = -HELD.off; b.rotation.z = HELD.neig; r.mode = los ? 'ride' : n < HELD.joy ? 'radjoy' : 'stop'; radStep(r.rad, r.tritt, HELD.weg); animP(r, t, dt); return;
+  }
   if (w.cam.position.y > 60) { if (LOOP.last % 3) return; dt *= 3; }
   w.kinder.forEach(function (r, i) {
     r.mode = i === h ? (n < HELD.joy ? 'joy' : HELD.feier ? 'joy' : 'wave') : HELD.feier ? 'clap' : ['hips', 'idle', 'hips', 'idle'][i];
@@ -80,7 +85,7 @@ function mitWelt(fn) {
 }
 function buehne(cls, html) {
   app.innerHTML = '<div class="owbox buehne ' + cls + '"></div>' + html; var b = app.querySelector('.owbox'); b.appendChild(WD.el);
-  clearMarks(); UI = null; KEYH = null; OW.onArrive = OW.onBump = null; HELD.mode = 'idle'; HELD.feier = false; LABELS = 'nie'; WD.workers.forEach(function (w) { w.lb.visible = false; });
+  clearMarks(); UI = null; KEYH = null; OW.onArrive = OW.onBump = null; HELD.mode = 'stop'; HELD.feier = false; LABELS = 'nie'; WD.workers.forEach(function (w) { w.lb.visible = false; });
   var L = WD.platzL; owlReset(L.stop, Math.atan2(L.fz, L.fx)); OW.lock = true; OW.held = false; kinderStellen(false); HUB.an = false; WD.pins.visible = false; WD.tipp = null; WD.nah = 0; return b;
 }
 // Kamera vor den vier Kindern; frei = [verdeckt rechts, verdeckt unten]
@@ -95,7 +100,7 @@ function verdeckt(sel) { return function (W, H) { var p = app.querySelector(sel)
 function intro() {
   mitWelt(function () {
     buehne('b-start', '<div class="top w-top"><span style="flex:1"></span>' + sndBtn() + '</div><div class="w-titel"><span>Owl</span> <span>Town</span></div>' +
-      '<div class="w-panel"><h2>Who are you?</h2><p>Wähle ein Kind. Es läuft mit dir durch die Stadt.</p><div class="w-wahl">' + KIND.map(function (K, i) { return '<button data-kind="' + i + '"><span class="w-foto" data-foto="' + i + '"></span><b>I’m ' + K.n + '.</b></button>'; }).join('') + '</div><button class="w-go" data-los>Start</button></div>');
+      '<div class="w-panel"><h2>Who are you?</h2><p>Wähle ein Kind. Es fährt mit dir durch die Stadt.</p><div class="w-wahl">' + KIND.map(function (K, i) { return '<button data-kind="' + i + '"><span class="w-foto" data-foto="' + i + '"></span><b>I’m ' + K.n + '.</b></button>'; }).join('') + '</div><button class="w-go" data-los>Start</button></div>');
     app.querySelectorAll('[data-kind]').forEach(function (b, i) { b.onclick = function () { wahl(i, true); }; });
     app.querySelector('[data-los]').onclick = function () { tone(520, .08); tone(780, .14); HELD.da = true; stopSay(); hub(); };
     WD.tipp = function (x, y) { var best = -1, bd = 90, W = WD.el.clientWidth, H = WD.el.clientHeight; WD.kinder.forEach(function (r, i) { var v = r.g.localToWorld(V3(0, 1.7, 0)).project(WD.cam), d = Math.hypot((v.x + 1) / 2 * W - x, ((1 - v.y) / 2 * H - y) * .5); if (d < bd) { bd = d; best = i; } }); if (best >= 0) wahl(best, true); };
@@ -108,7 +113,7 @@ function wahl(i, laut) {
 }
 
 // ---------------------------------------------------------------------- Auswahl: die Stadt von oben
-function hubStufen() { return G.levels.concat([{ name: 'Free walk', info: 'Frei spazieren, die Leute treffen und Wörter hören', frei: true }]); }
+function hubStufen() { return G.levels.concat([{ name: 'Free ride', info: 'Frei herumfahren, die Leute treffen und Wörter hören', frei: true }]); }
 function hubSterne(i) { var s = KN.sterne('Stufe ' + (i + 1)), mx = +AW.max || 3; return [Math.min(s.have, mx), mx]; }
 function wuerfelBild(i, an) {
   var frei = i >= G.levels.length, fertig = !frei && hubSterne(i)[0] >= hubSterne(i)[1];

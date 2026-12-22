@@ -26,7 +26,7 @@ def rep(s, alt, neu, n=1):
     return s.replace(alt, neu)
 
 
-# Spielstand unter eigenem Namen («en»), sechste Stufenfarbe, Knopf «Free walk» im Menü
+# Spielstand unter eigenem Namen («en»), sechste Stufenfarbe, Knopf «Free ride» im Menü
 FRAME = GD.FRAME
 FRAME = rep(FRAME, "data: { gd: s }", "data: { en: s }")
 FRAME = rep(FRAME, "localStorage.setItem('gd', s)", "localStorage.setItem('en', s)")
