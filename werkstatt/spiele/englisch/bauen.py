@@ -8,7 +8,7 @@
 # Wie die Knobelspiele: In der Tabelle «games» steht nur ein Verweis (<meta name="knobelnest-url" content="englisch/…">).
 # Verbesserungen kommen also über GitHub (dann EN_VER in app.js erhöhen), ohne neues Hochladen.
 # Rahmen (Stufen-Menü, Sterne, Ton, Meldungen an das Portal) und Stil kommen aus werkstatt/spiele/gedaechtnis/bauen.py.
-# Das eigentliche Spiel steht in owl-town.js und owl-town.css (gleicher Ordner).
+# Das eigentliche Spiel steht in owl-town.js und owl-town.css, die 3D-Welt in baukasten.js, gebaeude.js und stadt.js (gleicher Ordner).
 import base64, importlib.util, json, os, sys
 sys.dont_write_bytecode = True
 
@@ -62,40 +62,10 @@ def lies(name):
     with open(os.path.join(HIER, name), encoding='utf-8') as f: return f.read()
 
 
-def randfarbe(im):
-    # Durchsichtige Pixel bekommen die Farbe der nächsten sichtbaren (sonst helle Säume am Rand der 3D-Figur)
-    import numpy as np
-    from PIL import Image, ImageFilter
-    a = np.asarray(im).astype(np.float32); rgb, al = a[..., :3], a[..., 3:] / 255.0
-    acc = rgb * al; w = al * 255; res = rgb.copy(); done = al[..., 0] > .6
-    for r in (1, 2, 4, 8, 16):
-        k = ImageFilter.GaussianBlur(r)
-        def bl(x): return np.stack([np.asarray(Image.fromarray(np.clip(x[..., i], 0, 255).astype(np.uint8)).filter(k)).astype(np.float32) for i in range(x.shape[-1])], -1)
-        A2 = bl(acc); W2 = bl(w); m = (~done) & (W2[..., 0] > 2)
-        res[m] = A2[m] / (W2[m] / 255); done = done | m
-    out = np.concatenate([np.clip(res, 0, 255), a[..., 3:]], -1).astype(np.uint8)
-    return Image.fromarray(out, 'RGBA')
-
-
-def leute():
-    # Gezeichnete Figuren: leute/<Beruf>.webp (Beruf wie in JOBS, Leerzeichen als «-», z. B. police-officer.webp)
-    from PIL import Image
-    out, ordner = {}, os.path.join(HIER, 'leute')
-    for n in sorted(os.listdir(ordner)) if os.path.isdir(ordner) else []:
-        if not n.endswith('.webp'): continue
-        im = randfarbe(Image.open(os.path.join(ordner, n)).convert('RGBA')); w, h = im.size
-        import io; buf = io.BytesIO(); im.save(buf, 'WEBP', quality=90)
-        out[n[:-5].replace('-', ' ')] = {'url': 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode(), 'w': w, 'h': h}
-    return out
-
-
-def modelle():
-    # 3D-Figuren der Lehrerin: modelle/<Beruf>.glb (Name wie in JOBS, Leerzeichen als «-»), eingebettet als Base64
-    out, ordner = {}, os.path.join(HIER, 'modelle')
-    for n in sorted(os.listdir(ordner)) if os.path.isdir(ordner) else []:
-        if n.endswith('.glb'):
-            with open(os.path.join(ordner, n), 'rb') as f: out[n[:-4].replace('-', ' ')] = base64.b64encode(f.read()).decode()
-    return out
+def figuren():
+    # Menschen mit Berufskleidern, siehe figuren.py. Die früheren Zeichnungen (leute/) und das GLB-Modell (modelle/) werden nicht mehr verwendet.
+    sp = importlib.util.spec_from_file_location('ow_figuren', os.path.join(HIER, 'figuren.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m.daten()
 
 
 def game_html(s):
@@ -104,9 +74,9 @@ def game_html(s):
     return ('<!doctype html>\n<html lang="de-CH">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             f'<meta name="knobelnest-sterne" content="{meta}">\n'
-            '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>\n'
+            '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>\n'
             f'<title>{s["titel"]}</title>\n<style>{GD.CSS.replace("__SCHRIFT__", GD.schrift())}{lies(s["id"] + ".css")}</style>\n</head>\n<body>\n<div id="app"></div>\n'
-            f'<script>\nvar G = {json.dumps(g, ensure_ascii=False)};\nvar LEUTE = {json.dumps(leute(), ensure_ascii=False)};\nvar MODELLE = {json.dumps(modelle(), ensure_ascii=False)};\n{lies(s["id"] + ".js")}\n{FRAME}\n</script>\n</body>\n</html>\n')
+            f'<script>\nvar G = {json.dumps(g, ensure_ascii=False)};\nvar LEUTE = {json.dumps(figuren(), ensure_ascii=False)};\n{lies("baukasten.js")}\n{lies("gebaeude.js")}\n{lies("stadt.js")}\n{lies(s["id"] + ".js")}\n{FRAME}\n</script>\n</body>\n</html>\n')
 
 
 def stub_html(s):
