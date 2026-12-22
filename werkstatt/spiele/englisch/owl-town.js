@@ -1,6 +1,6 @@
-// ====================================================================== Owl Town – Englisch-Stadt in 3D
+// ====================================================================== City Riders (früher «Owl Town») – Englisch-Stadt in 3D
 // Das Kind fährt mit den Pfeiltasten (oder Knöpfen) durch die Stadt. Stufen: Orte finden, Berufe finden,
-// Wege nach Beschreibung laufen (turn left/right, walk straight on, cross the bridge, take the second exit …).
+// Wege nach Beschreibung laufen (turn left/right, go straight on, cross the bridge, take the second exit …).
 // Nach dem Markieren des Ziels: richtiger Weg (rot) und eigener Weg (blau), Fehlerstelle wird erklärt.
 // three.js kommt von jsdelivr (wie die Zeitreise). Rahmen (Stufen, Sterne, Ton) aus werkstatt/spiele/gedaechtnis/bauen.py.
 
@@ -193,7 +193,7 @@ function ringEntry(id, hd) { var n = NODES[id]; return n.t === 'R' && Math.abs(a
 function ringArc(id) { return NODES[id].out.filter(function (e) { return e.k === 'A'; })[0]; }
 function ringArm(id) { return NODES[id].out.filter(function (e) { return e.k !== 'A'; })[0]; }
 var ORD = ['first', 'second', 'third', 'fourth', 'fifth'], ORDDE = ['1.', '2.', '3.', '4.', '5.'];
-var DIR = { L: 'left', R: 'right' }, DIRDE = { L: 'links ⬅', R: 'rechts ➡', S: 'geradeaus ⬆', B: 'zurück ⬇' };
+var DIR = { L: 'left', R: 'right' }, DIRDE = { L: 'links', R: 'rechts', S: 'geradeaus', B: 'zurück' };
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 // ---------------------------------------------------------------------- Wege erfinden
@@ -209,7 +209,7 @@ function tryRoute(lv) {
   if (!straightEdge(start, hd)) return null;
   var nodes = [start], stepOf = [0], steps = [], pend = [], cross = 0, dec = 0, want = lv.ev[0] + Math.floor(R() * (lv.ev[1] - lv.ev[0] + 1));
   var visited = {}, hadBridge = false, hadRound = false, lm = 0, crossNo = {};
-  steps.push({ t: 'start', turn: turn, text: 'Start in front of the ' + PLACES[L0.place].en + '. Turn ' + DIR[turn] + ' and walk straight on.' });
+  steps.push({ t: 'start', turn: turn, text: 'Start in front of the ' + PLACES[L0.place].en + '. Turn ' + DIR[turn] + ' and go straight on.' });
   var cur = start, justDecided = true;
   function emit(st) { steps.push(st); var k = steps.length - 1; pend.forEach(function (ix) { stepOf[ix] = k; }); pend = []; return k; }
   function push(id) { nodes.push(id); stepOf.push(null); pend.push(nodes.length - 1); }
@@ -237,7 +237,7 @@ function tryRoute(lv) {
   function finish(c) {
     c.walk.forEach(function (id) { push(id); });
     var p = c.prev.length ? c.prev[c.prev.length - 1] : null, txt;
-    if (lv.lm && p && p.place && R() < .5) txt = 'Walk past the ' + PLACES[p.place].en + '. The next building on your ' + DIR[c.side] + ' is your goal.';
+    if (lv.lm && p && p.place && R() < .5) txt = 'Go past the ' + PLACES[p.place].en + '. The next building on your ' + DIR[c.side] + ' is your goal.';
     else txt = 'Stop at the ' + ORD[c.ord - 1] + ' building on your ' + DIR[c.side] + '.';
     emit({ t: 'end', side: c.side, ord: c.ord, text: txt });
     if (lv.round === 'need' && !hadRound) return null;
@@ -259,14 +259,14 @@ function tryRoute(lv) {
       passed.push(cur);
       e = straightEdge(cur, hd); if (!e) return null;
     }
-    // Sehenswürdigkeit am Weg («walk past the …»), nur direkt nach einer Entscheidung
+    // Sehenswürdigkeit am Weg («go past the …»), nur direkt nach einer Entscheidung
     if (lv.lm && justDecided && lm < 2 && passed.length && R() < .55) {
       var named = [];
       passed.forEach(function (id) { NODES[id].lots.forEach(function (L) { if (L.place && L.place !== L0.place) named.push({ L: L, id: id }); }); });
       if (named.length) {
         var pk = named[Math.floor(R() * named.length)], sd = sideOf(pk.L, NODES[pk.id].x, NODES[pk.id].z, hd);
         var last = pend.pop(); // die Kreuzung gehört zum nächsten Satz
-        emit({ t: 'lm', text: R() < .5 ? 'Walk past the ' + PLACES[pk.L.place].en + '.' : 'On your ' + DIR[sd] + ' you can see the ' + PLACES[pk.L.place].en + '.' });
+        emit({ t: 'lm', text: R() < .5 ? 'Go past the ' + PLACES[pk.L.place].en + '.' : 'On your ' + DIR[sd] + ' you can see the ' + PLACES[pk.L.place].en + '.' });
         pend.push(last); lm++;
       }
     }
@@ -276,7 +276,7 @@ function tryRoute(lv) {
     if (N.t === 'R') {
       if (lv.round === 'no' || hadRound) return null;
       hadRound = true;
-      var ex = 1 + Math.floor(R() * 3), rid = cur, txt = (cross > 0 ? 'Walk straight on to the roundabout. Take the ' : 'At the roundabout take the ') + ORD[ex - 1] + ' exit.';
+      var ex = 1 + Math.floor(R() * 3), rid = cur, txt = (cross > 0 ? 'Go straight on to the roundabout. Take the ' : 'At the roundabout take the ') + ORD[ex - 1] + ' exit.';
       for (var q = 0; q < ex; q++) { var a = ringArc(rid); push(a.b); rid = a.b; }
       e = ringArm(rid); hd = e.h0; cross = 0; dec++;
       emit({ t: 'round', exit: ex, text: txt });
@@ -288,14 +288,14 @@ function tryRoute(lv) {
       var turns = Object.keys(byRel); if (!turns.length) return null;
       var tr = turns[Math.floor(R() * turns.length)];
       e = byRel[tr]; hd = e.h0; dec++;
-      emit({ t: 'endst', dir: tr, text: (cross > 0 ? 'Walk straight on to the end of the street. Turn ' : 'Walk to the end of the street and turn ') + DIR[tr] + '.' + (e.bridge ? ' Cross the bridge.' : '') });
+      emit({ t: 'endst', dir: tr, text: (cross > 0 ? 'Go straight on to the end of the street. Turn ' : 'Go to the end of the street and turn ') + DIR[tr] + '.' + (e.bridge ? ' Cross the bridge.' : '') });
       cross = 0; justDecided = true; continue;
     }
     var goStraight = R() < (lv.straight || .35) && cross < 2;
     if (goStraight) {
       cross++; crossNo[nodes.length - 1] = cross;
       e = byRel.S;
-      if (e.bridge) { emit({ t: 'bridge', text: 'Walk straight on and cross the bridge.' }); cross = 0; dec++; justDecided = true; }
+      if (e.bridge) { emit({ t: 'bridge', text: 'Go straight on and cross the bridge.' }); cross = 0; dec++; justDecided = true; }
       continue;
     }
     var tl = Object.keys(byRel).filter(function (x) { return x !== 'S'; });
@@ -435,42 +435,66 @@ function drawMini() {
 }
 
 // ---------------------------------------------------------------------- Bewegung der Spielfigur (das gewählte Kind)
-var SPEED = 15, OW = { node: null, hd: 0, mv: null, tr: null, trace: [], held: false, q: null, lock: true, bump: 0, onArrive: null, onBump: null };
+var SPEED = 15, OW = { node: null, hd: 0, mv: null, tr: null, trace: [], held: false, q: null, lock: true, bump: 0, v: 0, onArrive: null, onBump: null };
 function owlReset(id, hd) {
-  OW.node = id; OW.hd = hd; OW.mv = OW.tr = OW.q = null; OW.trace = [id]; OW.lock = false; OW.bump = 0;
+  OW.node = id; OW.hd = hd; OW.mv = OW.tr = OW.q = null; OW.trace = [id]; OW.lock = false; OW.bump = OW.v = 0;
   var n = NODES[id]; WD.owl.position.set(n.x, 0, n.z); WD.owl.rotation.y = Math.PI / 2 - hd; CAM.snap = true;
 }
+// Fahren mit Tempo OW.v: sanft anfahren und bremsen, bei gehaltener ⬆-Taste ohne Halt an Häusern und Kreuzungen vorbei.
+// ⬅/➡ während der Fahrt merkt sich das Kind (Handzeichen) und biegt bei der nächsten Möglichkeit in einem Bogen ab.
+var BOG = 5; // Abstand zur Kreuzung, bei dem der Bogen beginnt
+function abzweig(id, hd, c) { return c === 'L' || c === 'R' ? straightEdge(id, hd + (c === 'R' ? 1 : -1) * Math.PI / 2) : null; }
 function owlCmd(c) {
   if (OW.lock) return;
-  if (OW.mv || OW.tr) { OW.q = c; return; }
-  if (c === 'L' || c === 'R' || c === 'B') { OW.tr = { a: OW.hd, b: OW.hd + (c === 'R' ? Math.PI / 2 : c === 'L' ? -Math.PI / 2 : Math.PI), t: 0 }; tone(c === 'B' ? 380 : 470, .05, 'sine', .08); return; }
+  var m = OW.mv;
+  // knapp zu spät gedrückt: an der Kreuzung, die das Kind eben passiert hat, doch noch abbiegen
+  if (m && m.e.k !== 'A' && m.durch && NODES[m.e.a].t === 'J' && m.t * m.e.len < 4 && !m.kurve && abzweig(m.e.a, m.e.h0, c)) { OW.mv = null; OW.tr = { a: OW.hd, b: OW.hd + (c === 'R' ? Math.PI / 2 : -Math.PI / 2), t: 0, von: { x: WD.owl.position.x, z: WD.owl.position.z } }; OW.node = m.e.a; OW.q = OW.held ? 'U' : null; return; }
+  if (m || OW.tr) { OW.q = c; return; }
+  if (c === 'L' || c === 'R' || c === 'B') { OW.tr = { a: OW.hd, b: OW.hd + (c === 'R' ? Math.PI / 2 : c === 'L' ? -Math.PI / 2 : Math.PI), t: 0 }; OW.v = 0; tone(c === 'B' ? 380 : 470, .05, 'sine', .08); return; }
   if (c === 'U') {
     var e = straightEdge(OW.node, OW.hd);
     if (!e && ringEntry(OW.node, OW.hd)) e = ringArc(OW.node);
-    if (!e) { OW.bump = 1; if (OW.onBump) OW.onBump(); tone(180, .12, 'triangle', .1); return; }
+    if (!e) { OW.bump = 1; OW.v = 0; if (OW.onBump) OW.onBump(); tone(180, .12, 'triangle', .1); return; }
     OW.mv = { e: e, t: 0 };
   }
 }
+// Fährt das Kind am Ende dieser Kante ohne Halt weiter? Gibt die nächste Kante zurück
+function weiter(e) {
+  var n = NODES[e.b], g = straightEdge(e.b, e.h1), lr = OW.q === 'L' || OW.q === 'R'; if (OW.lock || !g || n.t === 'R') return null; // beim Kreisel immer schauen
+  if (OW.q === 'U') return g; if (OW.held && (!OW.q || lr && !abzweig(e.b, e.h1, OW.q))) return g; return null;
+}
 function owlStep(dt) {
-  var o = WD.owl; HELD.mode = OW.mv || OW.tr ? 'ride' : 'stop';
+  var o = WD.owl; HELD.mode = OW.mv || OW.tr ? 'ride' : 'stop'; HELD.zeig = OW.mv && !OW.mv.kurve && (OW.q === 'L' || OW.q === 'R') ? OW.q : null;
   if (OW.tr) {
-    OW.tr.t = Math.min(1, OW.tr.t + dt * 4.5); var k = OW.tr.t, ease = k * k * (3 - 2 * k);
-    OW.hd = OW.tr.a + (OW.tr.b - OW.tr.a) * ease;
+    OW.tr.t = Math.min(1, OW.tr.t + dt * 4.5); var k = OW.tr.t, ease = k * k * (3 - 2 * k), v = OW.tr.von;
+    OW.hd = OW.tr.a + (OW.tr.b - OW.tr.a) * ease; if (v) { var z = NODES[OW.node]; o.position.x = v.x + (z.x - v.x) * ease; o.position.z = v.z + (z.z - v.z) * ease; }
     if (k >= 1) { OW.hd = Math.atan2(Math.sin(OW.tr.b), Math.cos(OW.tr.b)); OW.tr = null; if (OW.onArrive) OW.onArrive(OW.node); next(); }
   } else if (OW.mv) {
-    var e = OW.mv.e; OW.mv.t = Math.min(1, OW.mv.t + dt * SPEED / e.len);
-    var p = epos(e, OW.mv.t); o.position.x = p.x; o.position.z = p.z; OW.hd = p.h;
-    if (OW.mv.t >= 1) {
-      OW.node = e.b; OW.hd = e.h1; OW.mv = null; OW.trace.push(OW.node); o.userData.body.position.y = 0;
-      var n = NODES[OW.node];
-      if (OW.onArrive) OW.onArrive(OW.node);
-      if (OW.q) next();
-      else if (OW.held && n.t === 'S' && straightEdge(OW.node, OW.hd)) { OW.mv = { e: straightEdge(OW.node, OW.hd), t: 0 }; }
-    }
+    var m = OW.mv, rest = (m.kurve ? m.kurve.l : m.e.len) * (1 - m.t), halt = !m.kurve && !weiter(m.e) && !bogen(m.e);
+    OW.v = Math.min(SPEED, (OW.v || 0) + 34 * dt); if (halt) OW.v = Math.min(OW.v, Math.sqrt(2 * 26 * rest) + 1.2);
+    fahr(OW.v * dt);
   } else if (OW.bump) {
-    OW.bump = Math.max(0, OW.bump - dt * 3); o.userData.body.position.y = Math.sin(OW.bump * Math.PI) * .5;
-  }
+    OW.v = 0; OW.bump = Math.max(0, OW.bump - dt * 3); o.userData.body.position.y = Math.sin(OW.bump * Math.PI) * .5;
+  } else OW.v = 0;
   o.rotation.y = Math.PI / 2 - OW.hd;
+  // Weg s zurücklegen; was am Ende einer Kante übrig bleibt, geht auf der nächsten weiter (darum kein Ruckeln)
+  function fahr(s) {
+    for (var i = 0; i < 6 && s > 1e-6 && OW.mv; i++) {
+      var m = OW.mv, e = m.e, K = m.kurve, l = K ? K.l : e.len, bis = l, B = K ? null : bogen(e); if (B) bis = Math.max(m.t * l, l - BOG);
+      var d = Math.min(s, bis - m.t * l); m.t = Math.min(1, m.t + d / l); s -= d;
+      if (K) { var t = m.t, a = 1 - t; o.position.x = a * a * K.a.x + 2 * a * t * K.b.x + t * t * K.c.x; o.position.z = a * a * K.a.z + 2 * a * t * K.b.z + t * t * K.c.z; OW.hd = Math.atan2(a * (K.b.z - K.a.z) + t * (K.c.z - K.b.z), a * (K.b.x - K.a.x) + t * (K.c.x - K.b.x)); if (t >= 1) { OW.mv = { e: e, t: BOG / e.len }; OW.hd = e.h0; } continue; }
+      var p = epos(e, m.t); o.position.x = p.x; o.position.z = p.z; OW.hd = p.h;
+      if (B && m.t * l >= l - BOG - 1e-6) { // in den Bogen
+        var n = NODES[e.b]; OW.mv = { e: B, t: 0, kurve: { a: { x: p.x, z: p.z }, b: { x: n.x, z: n.z }, c: { x: n.x + Math.cos(B.h0) * BOG, z: n.z + Math.sin(B.h0) * BOG }, l: 8.1 } }; OW.q = null; an(e.b); continue;
+      }
+      if (m.t >= 1) {
+        var g = weiter(e); OW.hd = e.h1; OW.mv = g ? { e: g, t: 0, durch: 1 } : null; if (OW.q === 'U') OW.q = null; an(e.b); if (!g && OW.q) next();
+      }
+    }
+  }
+  function an(id) { OW.node = id; OW.trace.push(id); o.userData.body.position.y = 0; if (OW.onArrive) OW.onArrive(id); }
+  // Bogen möglich? Nur mit gehaltener ⬆-Taste, an Kreuzungen
+  function bogen(e) { if (!OW.held || OW.lock || NODES[e.b].t !== 'J' || e.k === 'A') return null; var g = abzweig(e.b, e.h1, OW.q); return g && g.len > BOG + 1 ? g : null; }
   function next() { var c = OW.q; OW.q = null; if (c) owlCmd(c); else if (OW.held) owlCmd('U'); }
 }
 var CAM = { mode: 'follow', snap: true, pos: null, look: null, view: null, yaw: 0, tilt: 0 };
@@ -489,6 +513,8 @@ function camStep(dt) {
     dist = CAM.d;
     var H = H0 + Math.max(0, 8 - dist) * .7, ahead = dist < 8 ? 3.5 + (dist - 3) * .7 : 7;
     tp = new THREE.Vector3(o.x - fx * dist, H, o.z - fz * dist); tl = new THREE.Vector3(o.x + fx * ahead, dist < 8 ? 2 : 2.3, o.z + fz * ahead);
+    // Hochformat (Handy): Kamera hinter das Kind auf die rechte Strassenseite rücken, sonst ist es am Rand abgeschnitten
+    var schm = Math.max(0, Math.min(1, (1.25 - c.aspect) / .45)) * HELD.off, sx = -Math.sin(OW.hd) * schm, sz = Math.cos(OW.hd) * schm; tp.x += sx; tp.z += sz; tl.x += sx; tl.z += sz;
   }
   if (CAM.war !== CAM.mode) { CAM.war = CAM.mode; sichtFrei(); }
   if (CAM.snap || !CAM.pos) { CAM.pos = tp.clone(); CAM.look = tl.clone(); CAM.snap = false; }
@@ -639,10 +665,10 @@ function viewFit(lists) {
 var UI = null;
 function ui(api, lv) {
   var box = document.createElement('div'); box.className = 'owbox';
-  box.innerHTML = '<div class="cardw"><button class="cmin" data-k="min" aria-label="Aufgabe kleiner oder grösser">▴</button><div class="card" id="owCard"></div></div>' +
-    '<div class="tools"><button class="pill" data-k="top" title="Von oben schauen">🗺 Karte</button><button class="pill" data-k="help" title="Little Helper">💡 Helper</button></div>' +
-    '<div class="pad"><span></span><button data-c="U" aria-label="geradeaus">⬆</button><span></span><button data-c="L" aria-label="links drehen">⬅</button><button data-c="B" aria-label="umdrehen">⬇</button><button data-c="R" aria-label="rechts drehen">➡</button></div>' +
-    '<button class="mark" data-c="M">📍 Hier ist das Ziel!</button><div class="near" id="owNear"></div><div class="pop" id="owPop" hidden></div><div class="toast" id="owToast"></div>';
+  box.innerHTML = '<div class="cardw"><button class="cmin" data-k="min" aria-label="Aufgabe kleiner oder grösser">' + ic('zu-v', 16) + '</button><div class="card" id="owCard"></div></div>' +
+    '<div class="tools"><button class="pill" data-k="top" title="Von oben schauen">' + ic('karte') + ' Karte</button><button class="pill" data-k="help" title="Little Helper">' + ic('tipp') + ' Helper</button></div>' +
+    '<div class="pad"><span></span><button data-c="U" aria-label="geradeaus">' + ic('auf', 30) + '</button><span></span><button data-c="L" aria-label="links drehen">' + ic('links', 30) + '</button><button data-c="B" aria-label="umdrehen">' + ic('ab', 30) + '</button><button data-c="R" aria-label="rechts drehen">' + ic('rechts', 30) + '</button></div>' +
+    '<button class="mark" data-c="M">' + ic('pin', 26) + ' Hier ist das Ziel!</button><div class="near" id="owNear"></div><div class="pop" id="owPop" hidden></div><div class="toast" id="owToast"></div>';
   box.insertBefore(WD.el, box.firstChild); box.insertBefore(WD.plWrap, WD.el.nextSibling); WD.plabels.forEach(function (l) { l.w = 0; }); WD.workers.forEach(function (w) { w.lb.w = 0; }); box.appendChild(WD.mini); WD.mini.classList.toggle('aus', lv.mini === false);
   api.stage.appendChild(box);
   var U = UI = { box: box, card: box.querySelector('#owCard'), near: box.querySelector('#owNear'), pop: box.querySelector('#owPop'), toast: box.querySelector('#owToast') };
@@ -658,27 +684,36 @@ function ui(api, lv) {
     if (CAM.mode === 'top') toast('Ziehen = Plan verschieben<br>Mausrad oder zwei Finger = zoomen', 2600);
   };
   box.querySelector('[data-k=help]').onclick = function () { helper(); };
-  box.querySelector('[data-k=min]').onclick = function (e) { var on = box.classList.toggle('kz'); e.currentTarget.textContent = on ? '▾' : '▴'; try { localStorage.setItem('kn_ow_klein', on ? '1' : ''); } catch (x) {} };
-  try { if (localStorage.getItem('kn_ow_klein')) { box.classList.add('kz'); box.querySelector('[data-k=min]').textContent = '▾'; } } catch (x) {}
+  box.querySelector('[data-k=min]').onclick = function (e) { var on = box.classList.toggle('kz'); e.currentTarget.innerHTML = ic(on ? 'auf-v' : 'zu-v', 16); try { localStorage.setItem('kn_ow_klein', on ? '1' : ''); } catch (x) {} };
+  try { if (localStorage.getItem('kn_ow_klein')) { box.classList.add('kz'); box.querySelector('[data-k=min]').innerHTML = ic('auf-v', 16); } } catch (x) {}
   resize(); startLoop();
   try { window.focus(); } catch (e) {}
   return U;
 }
 function toast(t, ms) { if (!UI) return; UI.toast.innerHTML = t; UI.toast.classList.add('on'); clearTimeout(UI.tt); UI.tt = setTimeout(function () { if (UI) UI.toast.classList.remove('on'); }, ms || 2200); }
+// Gezeichnete Zeichen statt Emojis: Linien in Textfarbe, passend zu den anderen Lernspielen
+function ic(n, g) {
+  var P = { auf: 'M12 20V5M5 11l7-7 7 7', ab: 'M12 4v15M5 13l7 7 7-7', links: 'M20 12H5M11 5l-7 7 7 7', rechts: 'M4 12h15M13 5l7 7-7 7', 'auf-v': 'M5 9l7 7 7-7', 'zu-v': 'M5 15l7-7 7 7',
+    pin: 'M12 21s-7-6.4-7-11.5a7 7 0 0 1 14 0C19 14.600 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', karte: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', tipp: 'M9 18h6M10 21h4M8.500 15.500a6 6 0 1 1 7 0c-.5.5-.5 1-.5 2.500H9c0-1.500 0-2-.5-2.500z',
+    velo: 'M6 18.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM18 18.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM6 15l4-7h6l2 7M10 8l2.500 7L16 8M8.500 6h3M16 8V5h2.500', weg: 'M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
+    ende: 'M12 21V8M6 13l6-6 6 6M4 3h16', bruecke: 'M3 17c3-9 15-9 18 0M3 20v-6M21 20v-6M9 11.500V20M15 11.500V20M2 14h20', haus: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6', auge: 'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    pause: 'M8 5v14M16 5v14', los: 'M7 4.500v15l12-7.500z', ja: 'M4 13l5 5L20 6', nein: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500v5.500M12 16.500v.2', kreisel: 'M12 4a8 8 0 1 0 8 8M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 1.500V7l4-2.700z', kreuz: 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' };
+  g = g || 20; return '<svg class="ic ic-' + n + '" viewBox="0 0 24 24" width="' + g + '" height="' + g + '" aria-hidden="true"><path d="' + P[n] + '"/></svg>';
+}
 var HELP = [
-  ['⬅', 'turn left', 'links abbiegen'], ['➡', 'turn right', 'rechts abbiegen'], ['⬆', 'walk straight on', 'geradeaus gehen'],
-  ['✚', 'at the first / second crossing', 'bei der ersten / zweiten Kreuzung'], ['🔚', 'walk to the end of the street', 'bis zum Ende der Strasse gehen'],
-  ['🌉', 'cross the bridge', 'über die Brücke gehen'], ['⭕', 'take the first / second / third exit', 'im Kreisel die 1. / 2. / 3. Ausfahrt nehmen'],
-  ['🏠', 'walk past the …', 'am … vorbeigehen'], ['👀', 'on your left you can see the …', 'links siehst du …'],
-  ['✋', 'stop at the second building on your right', 'beim zweiten Gebäude rechts anhalten']
+  [ic('links'), 'turn left', 'links abbiegen'], [ic('rechts'), 'turn right', 'rechts abbiegen'], [ic('auf'), 'go straight on', 'geradeaus fahren'],
+  [ic('kreuz'), 'at the first / second crossing', 'bei der ersten / zweiten Kreuzung'], [ic('ende'), 'go to the end of the street', 'bis zum Ende der Strasse fahren'],
+  [ic('bruecke'), 'cross the bridge', 'über die Brücke fahren'], [ic('kreisel'), 'take the first / second / third exit', 'im Kreisel die 1. / 2. / 3. Ausfahrt nehmen'],
+  [ic('haus'), 'go past the …', 'am … vorbeifahren'], [ic('auge'), 'on your left you can see the …', 'links siehst du …'],
+  [ic('pin'), 'stop at the second building on your right', 'beim zweiten Gebäude rechts anhalten']
 ];
 function helper() {
   var o = '<div class="pp"><h3>Little Helper ✦</h3><table>';
   HELP.forEach(function (x) { o += '<tr><td class="ic">' + x[0] + '</td><td><b data-say="' + h(x[1]) + '">' + h(x[1]) + '</b></td><td>' + x[2] + '</td></tr>'; });
   var vs = enVoices();
   if (vs.length) { o += '</table><p class="kl">Stimme: <select id="owVoice">' + vs.map(function (v) { return '<option value="' + h(v.name) + '"' + (VOICE && VOICE.name === v.name ? ' selected' : '') + '>' + h(v.name.replace(/^(Microsoft|Google)\s+/, '')) + ' (' + h(v.lang) + ')</option>'; }).join('') + '</select> <button class="pill" data-x="vt">🔊 Probehören</button></p><table style="display:none">'; }
-  o += '</table><p class="kl">Tasten: ⬆ fahren (gedrückt halten = weiterfahren) · ⬅ ➡ drehen · ⬇ umdrehen · Leertaste = Ziel markieren<br>Am Anfang stehst du mit dem Rücken zum Gebäude.</p><button class="go" data-x="zu">OK</button></div>';
-  popup(o, function (b) { if (b.dataset.x === 'vt') { say('Turn left at the second crossing. Then walk straight on.'); return false; } return b.dataset.x === 'zu'; });
+  o += '</table><p class="kl">Tasten: ' + ic('auf') + ' fahren (gedrückt halten = weiterfahren) · ' + ic('links') + ic('rechts') + ' drehen · ' + ic('ab') + ' umdrehen · Leertaste = Ziel markieren<br>Am Anfang stehst du mit dem Rücken zum Gebäude.</p><button class="go" data-x="zu">OK</button></div>';
+  popup(o, function (b) { if (b.dataset.x === 'vt') { say('Turn left at the second crossing. Then go straight on.'); return false; } return b.dataset.x === 'zu'; });
   var sel = UI.pop.querySelector('#owVoice');
   if (sel) sel.onchange = function () { var v = enVoices().filter(function (x) { return x.name === sel.value; })[0]; if (v) { VOICE = v; try { localStorage.setItem(VKEY, v.name); } catch (e) {} say('Hello! This is my voice.'); } };
 }
@@ -694,10 +729,10 @@ function nearInfo(id, speak) {
   var n = NODES[id]; if (!UI) return;
   if (n.t !== 'S' || !n.lots.length) {
     var tr = OW.trace, rc = 0; for (var q = tr.length - 1; q > 0 && NODES[tr[q - 1]].t === 'R' && NODES[tr[q]].t === 'R'; q--) rc++;
-    UI.near.innerHTML = n.t === 'R' ? (rc ? '⭕ ' + ORD[rc - 1] + ' exit ➡' : '⭕ roundabout') : n.t === 'J' ? '✚ crossing' : '';
+    UI.near.innerHTML = n.t === 'R' ? (rc ? ic('kreisel') + ' ' + ORD[rc - 1] + ' exit ' + ic('rechts') : ic('kreisel') + ' roundabout') : n.t === 'J' ? ic('kreuz') + ' crossing' : '';
     UI.near.classList.toggle('on', !!UI.near.innerHTML); return;
   }
-  var parts = [], words = [], AR = { L: '⬅', R: '➡', S: '⬆', B: '⬇' };
+  var parts = [], words = [], AR = { L: ic('links'), R: ic('rechts'), S: ic('auf'), B: ic('ab') };
   n.lots.forEach(function (lt) {
     var d = angd(Math.atan2(lt.z - n.z, lt.x - n.x), OW.hd), w = Math.abs(d) < Math.PI / 4 ? 'S' : Math.abs(d) > 3 * Math.PI / 4 ? 'B' : d > 0 ? 'R' : 'L';
     parts.push(w === 'R' ? h(lotArt(lt)) + ' ' + AR[w] : AR[w] + ' ' + h(lotArt(lt))); if (lt.place) words.push('the ' + PLACES[lt.place].en);
@@ -720,7 +755,7 @@ function askMark(cb) {
   var segE = n.out[0], along = segE.h0; if (Math.abs(angd(along, hd)) > Math.PI / 2) along += Math.PI;
   var o = '<div class="pp"><h3>Welches Gebäude ist dein Ziel?</h3><div class="row">';
   var bySide = { L: [], R: [] }; n.lots.forEach(function (L) { bySide[sideOf(L, n.x, n.z, along)].push(L); });
-  ['L', 'R'].forEach(function (sd) { bySide[sd].forEach(function (L) { o += '<button class="go ' + (sd === 'L' ? 'alt' : 'sun') + '" data-l="' + L.id + '">' + (sd === 'L' ? '⬅ links<br>' : 'rechts ➡<br>') + '<small>' + h(lotArt(L)) + '</small></button>'; }); });
+  ['L', 'R'].forEach(function (sd) { bySide[sd].forEach(function (L) { o += '<button class="go ' + (sd === 'L' ? 'alt' : 'sun') + '" data-l="' + L.id + '">' + (sd === 'L' ? ic('links') + ' links<br>' : 'rechts ' + ic('rechts') + '<br>') + '<small>' + h(lotArt(L)) + '</small></button>'; }); });
   o += '</div><button class="pill" data-x="no" style="margin-top:12px">Doch nicht</button></div>';
   popup(o, function (b) { if (b.dataset.l) { var L = LOTS.filter(function (x) { return x.id === b.dataset.l; })[0]; setTimeout(function () { cb(L); }, 0); } return true; });
 }
@@ -749,8 +784,8 @@ function play(lv, api, li, run) {
   var U = ui(api, lv), N = G.n, k = 0, task = null, used = {};
   var alive = function () { return run === GAME.run && document.body.contains(U.box); };
   OW.onBump = function () {
-    if (ringEntry(OW.node, OW.hd + Math.PI / 2) || NODES[OW.node].t === 'R') toast('Im Kreisel geht es rechts herum ↺ – drück ⬆.');
-    else toast('Hier geht es nicht weiter. Dreh dich mit ⬅ oder ➡.');
+    if (ringEntry(OW.node, OW.hd + Math.PI / 2) || NODES[OW.node].t === 'R') toast('Im Kreisel geht es rechts herum ↺ – drück ' + ic('auf') + '.');
+    else toast('Hier geht es nicht weiter. Dreh dich mit ' + ic('links') + ' oder ' + ic('rechts') + '.');
   };
   var lastSpoken = null;
   OW.onArrive = function (id) { var sp = lv.typ === 'frei' && !OW.mv && lastSpoken !== id; if (sp) lastSpoken = id; nearInfo(id, sp); };
@@ -760,7 +795,7 @@ function play(lv, api, li, run) {
     var L0 = LOTS.filter(function (L) { return L.place === 'school'; })[0];
     owlReset(L0.stop, Math.atan2(L0.fz, L0.fx)); nearInfo(L0.stop);
     U.box.querySelector('.mark').hidden = true;
-    U.card.innerHTML = '<div class="hd">🚲 Free ride</div><p class="de">Fahr frei durch die Stadt. Bleib vor einem Gebäude stehen: Du siehst und hörst seinen englischen Namen.</p>' +
+    U.card.innerHTML = '<div class="hd">' + ic('velo', 26) + ' Free ride</div><p class="de">Fahr frei durch die Stadt. Bleib vor einem Gebäude stehen: Du siehst und hörst seinen englischen Namen.</p>' +
       '<p class="de">Wer arbeitet wo? Schau dir die Leute vor den Gebäuden an.</p>';
     api.msg('');
     return;
@@ -794,17 +829,17 @@ function play(lv, api, li, run) {
     var o = '', nr = '<small>' + (k + 1) + ' of ' + N + '</small>';
     if (task.typ === 'weg') {
       var st = task.r.steps, hide = lv.listen && !task.show;
-      o = '<div class="hd">🧭 Route ' + (k + 1) + ' <small>of ' + N + '</small></div>';
-      if (hide) o += '<p class="de">🎧 Hör gut zu und fahr den Weg. Du kannst so oft hören, wie du willst.</p>';
+      o = '<div class="hd">' + ic('weg', 26) + ' Route ' + (k + 1) + ' <small>of ' + N + '</small></div>';
+      if (hide) o += '<p class="de">' + ik('laut', 22) + ' Hör gut zu und fahr den Weg. Du kannst so oft hören, wie du willst.</p>';
       else { o += '<ol class="steps">'; st.forEach(function (s, i) { o += '<li data-i="' + i + '">' + h(s.text) + '</li>'; }); o += '<li class="q">Now you are at the …?</li></ol>'; }
-      o += '<div class="row"><button class="go sun" data-x="say">🔊 ' + (hide ? 'Anhören' : 'Vorlesen') + '</button><button class="go alt" data-x="pz" hidden>⏸ Pause</button>' + (lv.listen ? '<button class="go alt" data-x="show">' + (task.show ? 'Text verstecken' : '📄 Text zeigen') + '</button>' : '') + '</div>';
-      o += '<p class="de">Fahr mit den Pfeiltasten. Am Ziel: <b>📍</b> drücken (oder Leertaste).</p>';
+      o += '<div class="row"><button class="go sun" data-x="say">' + ik('laut', 22) + ' ' + (hide ? 'Anhören' : 'Vorlesen') + '</button><button class="go alt" data-x="pz" hidden>' + ic('pause') + ' Pause</button>' + (lv.listen ? '<button class="go alt" data-x="show">' + (task.show ? 'Text verstecken' : 'Text zeigen') + '</button>' : '') + '</div>';
+      o += '<p class="de">Fahr mit den Pfeiltasten. Am Ziel: ' + ic('pin') + ' drücken (oder Leertaste).</p>';
     } else if (task.typ === 'job') {
       var J = task.job;
-      o = jobImg(J[0], 'jb') + '<div class="hd">' + J[1] + ' Where does the <b>' + h(J[0]) + '</b> work? ' + nr + '</div><p class="de">Finde den Ort, wo «' + h(J[0]) + '» arbeitet, und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button></div>';
+      o = jobImg(J[0], 'jb') + '<div class="hd">' + J[1] + ' Where does the <b>' + h(J[0]) + '</b> work? ' + nr + '</div><p class="de">Finde den Ort, wo «' + h(J[0]) + '» arbeitet, und markiere ihn mit ' + ic('pin') + '.</p><div class="row"><button class="go sun" data-x="say">' + ik('laut', 22) + ' Anhören</button></div>';
     } else {
       var P = PLACES[task.place];
-      o = '<div class="hd">' + P.emo + ' Go to the <b>' + h(P.en) + '</b>. ' + nr + '</div><p class="de">Lies die Schilder. Fahr zum Ort und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button><button class="go alt" data-x="tipp">💡 Tipp</button></div>';
+      o = '<div class="hd">' + P.emo + ' Go to the <b>' + h(P.en) + '</b>. ' + nr + '</div><p class="de">Lies die Schilder. Fahr zum Ort und markiere ihn mit ' + ic('pin') + '.</p><div class="row"><button class="go sun" data-x="say">' + ik('laut', 22) + ' Anhören</button><button class="go alt" data-x="tipp">' + ic('tipp') + ' Tipp</button></div>';
     }
     U.card.innerHTML = o;
     U.card.onclick = function (e) {
@@ -826,7 +861,7 @@ function play(lv, api, li, run) {
       var zeig = function (S) { // Knopf «Pause/Weiter» und Satz-Zähler nachführen
         if (!alive()) return; var pb = U.card.querySelector('[data-x=pz]'); if (!pb) return;
         pb.hidden = S.st === 'idle';
-        pb.innerHTML = S.st === 'pause' ? '▶ Weiter <small>(Satz ' + (S.k + 1) + ' von ' + S.list.length + ')</small>' : '⏸ Pause <small>(Satz ' + (S.k + 1) + ' von ' + S.list.length + ')</small>';
+        pb.innerHTML = S.st === 'pause' ? ic('los') + ' Weiter <small>(Satz ' + (S.k + 1) + ' von ' + S.list.length + ')</small>' : ic('pause') + ' Pause <small>(Satz ' + (S.k + 1) + ' von ' + S.list.length + ')</small>';
         U.card.querySelectorAll('li[data-i]').forEach(function (li) { li.classList.toggle('jetzt', S.st !== 'idle' && +li.dataset.i === S.k); });
       };
       if (!(lv.listen ? sayList(sent, .78, 1600, 0, zeig) : sayList(sent, .88, 600, 0, zeig))) { task.show = true; showTask(); toast('Vorlesen geht auf diesem Gerät nicht – lies den Text.'); }
@@ -857,19 +892,19 @@ function play(lv, api, li, run) {
     viewFit([rv.sol, rv.kid]);
     if (task.typ === 'weg') {
       var ex = explain(task.r, rv.kid, L);
-      o = '<div class="hd">' + (ok ? '🎉 Right! You are at the <b>' + h(P.en) + '</b>.' : '🤔 Not quite. The goal was the <b>' + h(P.en) + '</b>.') + '</div>';
+      o = '<div class="hd">' + (ok ? '' + ic('ja', 26) + ' Right! You are at the <b>' + h(P.en) + '</b>.' : '' + ic('nein', 26) + ' Not quite. The goal was the <b>' + h(P.en) + '</b>.') + '</div>';
       o += '<p class="de">' + h(P.en) + ' = ' + h(P.de) + (ok ? '' : ' · Du warst bei: ' + h(lotArt(L))) + '</p>';
       o += '<ol class="steps rv">'; task.r.steps.forEach(function (s, i) { var c = ex.step == null ? 'ok' : i < ex.step ? 'ok' : i === ex.step ? 'no' : ''; o += '<li data-i="' + i + '" class="' + c + '">' + h(s.text) + (i === ex.step ? '<div class="why">' + ex.why + '</div>' : '') + '</li>'; }); o += '</ol>';
       if (!ok && ex.node) { var n = NODES[ex.node]; floatMark(n.x, n.z, 6, '❗'); ringMark(n.x, n.z, '#f6c623'); }
     } else {
       var J = task.job;
-      if (ok) o = (J ? jobImg(J[0], 'jb') : '') + '<div class="hd">🎉 Yes! ' + (J ? 'The <b>' + h(J[0]) + '</b> works at the <b>' + h(P.en) + '</b>.' : 'This is the <b>' + h(P.en) + '</b>.') + '</div>';
+      if (ok) o = (J ? jobImg(J[0], 'jb') : '') + '<div class="hd">' + ic('ja', 26) + ' Yes! ' + (J ? 'The <b>' + h(J[0]) + '</b> works at the <b>' + h(P.en) + '</b>.' : 'This is the <b>' + h(P.en) + '</b>.') + '</div>';
       else o = '<div class="hd">🤔 This is ' + h(lotArt(L)) + '.</div><p class="de">' + (J ? 'The ' + h(J[0]) + ' (' + h(J[3]) + ') arbeitet hier: ' : 'Gesucht war ') + '<b>the ' + h(P.en) + '</b> ⭐</p>';
       o += '<p class="de">' + h(P.en) + ' = ' + h(P.de) + (J ? ' · ' + h(J[0]) + ' = ' + h(J[3]) : '') + '</p>';
       say(ok ? (J ? 'Yes! The ' + J[0] + ' works at the ' + P.en + '.' : 'Yes! This is the ' + P.en + '.') : 'This is ' + lotArt(L) + '. The ' + (J ? J[0] + ' works at the ' : '') + P.en + ' is here.');
     }
     o += '<p class="leg"><span class="r"></span> richtiger Weg &nbsp; <span class="b"></span> dein Weg</p>';
-    o += '<div class="row"><button class="go alt" data-x="replay">▶ Nochmal zeigen</button><button class="go sun" data-x="next">' + (k + 1 < N ? 'Weiter →' : 'Fertig ✓') + '</button></div>';
+    o += '<div class="row"><button class="go alt" data-x="replay">' + ic('los') + ' Nochmal zeigen</button><button class="go sun" data-x="next">' + (k + 1 < N ? 'Weiter →' : 'Fertig') + '</button></div>';
     U.card.innerHTML = o; U.card.scrollTop = 0;
     if (task.typ === 'weg' && ok) say('Right! You are at the ' + P.en + '.');
   }
@@ -910,7 +945,7 @@ function explain(r, kid, L) {
   if (st.t === 'turn' && want === 'S') {
     return { step: step, node: at, why: 'Hier bist du schon abgebogen. Das war erst die ' + (r.crossNo[d - 1] || 1) + '. Kreuzung. «at the ' + ORD[st.n - 1] + ' crossing» = bei der ' + ORDDE[st.n - 1] + ' Kreuzung. Zähle die Kreuzungen!' };
   }
-  if (want === 'S') return { step: step, node: at, why: 'Hier musst du geradeaus fahren («walk straight on»). Du bist ' + DIRDE[did] + ' gefahren.' };
+  if (want === 'S') return { step: step, node: at, why: 'Hier musst du geradeaus fahren («go straight on»). Du bist ' + DIRDE[did] + ' gefahren.' };
   if (did === 'S') return { step: step, node: at, why: 'Hier musst du abbiegen: «turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist geradeaus gefahren.' + (st.t === 'turn' && st.n > 1 ? ' Das ist die ' + ORDDE[st.n - 1] + ' Kreuzung.' : '') };
   return { step: step, node: at, why: '«turn ' + DIR[want] + '» heisst ' + DIRDE[want] + '. Du bist ' + DIRDE[did] + ' gefahren. Tipp: Links ist, wo der Daumen der linken Hand ein «L» macht.' };
 }
@@ -941,7 +976,8 @@ function sternFortschritt(api, li) {
       AW.box[k] = (+AW.box[k] || 0) + 1;
       if (AW.box[k] >= per) {
         AW.box[k] = per; zeig(); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-        api.later(function () { AW.box[k] = 0; AW.lv[k] = (+AW.lv[k] || 0) + 1; zeig(); }, 900);
+        var neu = (+AW.lv[k] || 0) + 1; // festhalten: das Portal meldet den Stern oft schon vor Ablauf der Zeit, sonst zählt er doppelt
+        api.later(function () { AW.lv = AW.lv || {}; AW.box = AW.box || {}; if (+AW.box[k] >= per) AW.box[k] = 0; AW.lv[k] = Math.max(+AW.lv[k] || 0, neu); zeig(); }, 900);
       } else zeig();
     }
     return alt(ok, quiet);

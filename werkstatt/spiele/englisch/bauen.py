@@ -1,4 +1,4 @@
-# Baut die Englisch-Spiele der Klassenkiste. Zurzeit: «Owl Town» (3D-Stadt: Orte, Berufe, Wegbeschreibungen).
+# Baut die Englisch-Spiele der Klassenkiste. Zurzeit: «City Riders» (früher «Owl Town», die Dateien heissen noch so) (3D-Stadt: Orte, Berufe, Wegbeschreibungen).
 # Aufruf im Repo-Hauptordner:  python3 werkstatt/spiele/englisch/bauen.py
 #
 # Ergebnis:
@@ -43,6 +43,12 @@ FRAME = rep(FRAME, "app.querySelector('[data-again]').onclick", "if (G.nachEnde)
 FRAME = rep(FRAME, ">← Stufen</button>", ">← Town</button>")
 FRAME = rep(FRAME, "data-menu>Stufen</button>", "data-menu>← Town</button>")
 
+# Lautsprecher gezeichnet wie in den Knobelspielen
+sys.path.insert(0, os.path.join(HIER, '..', 'knobelspiele')); import ikonen
+FRAME = rep(FRAME, "function sndBtn() {", ikonen.ICON_JS + "function sndBtn() {")
+FRAME = rep(FRAME, "(ST.mute ? '🔇' : '🔊') + '</button>'", "ik(ST.mute ? 'stumm' : 'laut', 22) + '</button>'")
+FRAME = rep(FRAME, "b.textContent = ST.mute ? '🔇' : '🔊';", "b.innerHTML = ik(ST.mute ? 'stumm' : 'laut', 22);")
+
 def logo(name):
     # Logo des Spiels (rund, durchsichtige Ecken, eigener Goldrand) direkt eingebettet, damit es auch als Artefakt läuft
     with open(os.path.join(HIER, 'logos', name + '.webp'), 'rb') as f:
@@ -50,15 +56,15 @@ def logo(name):
 
 
 SPIELE = [dict(
-    id='owl-town', titel='Owl Town', icon=logo('owl-town'), fach='Englisch', thema='Town, jobs & directions', stufe='4.–6. Klasse', sort=1, n=10,
+    id='owl-town', titel='City Riders', icon=logo('owl-town'), fach='Englisch', thema='Town, jobs & directions', stufe='4.–6. Klasse', sort=1, n=10,
     sterne={'modus': 'sammeln', 'pro': 10, 'max': 3, 'proLevel': True, 'proTag': False},  # je 10 richtige Aufgaben 1 Stern, pro Stufe bis 3
-    kurz='3D-Stadt: Gebäude und Berufe finden, Wegbeschreibungen laufen.',
+    kurz='3D-Stadt: Gebäude und Berufe finden, mit dem Velo nach Wegbeschreibungen fahren.',
     intro='',
     levels=[
         dict(name='Places', info='Finde die Orte: bakery, church, library …', typ='ort'),
         dict(name='Jobs', info='Wo arbeitet the vet, the baker, the pilot …?', typ='job'),
-        dict(name='Short routes', info='turn left · turn right · walk straight on', typ='weg', ev=[1, 2], round='no', bridge='no', straight=.3),
-        dict(name='Long routes', info='at the second crossing · cross the bridge · walk past', typ='weg', ev=[2, 3], round='no', bridge='any', lm=True, straight=.45),
+        dict(name='Short routes', info='turn left · turn right · go straight on', typ='weg', ev=[1, 2], round='no', bridge='no', straight=.3),
+        dict(name='Long routes', info='at the second crossing · cross the bridge · go past', typ='weg', ev=[2, 3], round='no', bridge='any', lm=True, straight=.45),
         dict(name='Roundabout', info='take the first / second / third exit', typ='weg', ev=[2, 4], round='need', bridge='any', lm=True, straight=.35),
         dict(name='Listening', info='Nur hören – wie wenn dir jemand den Weg erklärt', typ='weg', ev=[2, 3], round='any', bridge='any', lm=True, listen=True, straight=.35),
     ])]

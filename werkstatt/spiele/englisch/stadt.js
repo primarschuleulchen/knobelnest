@@ -144,25 +144,6 @@ function guertel(r) { var y = r.J[0].y + .16, q = grp(r.huefte, 0, y, .02); var 
 function stetho(r) { var k = r.k, q = grp(r.back, 0, 2.52 * k, .1); var c = new T.CatmullRomCurve3([V3(-.13, -.42 * k, .36), V3(-.17, -.1, .3), V3(-.16, .1, .06), V3(0, .14, -.1), V3(.16, .1, .06), V3(.17, -.1, .3), V3(.12, -.5 * k, .36)]); add(q, geo('ste' + k.toFixed(2), function () { return new T.TubeGeometry(c, 40, .02, 6); }), 0x23384c, 0, 0, 0, 'soft'); cy(q, .055, .055, .03, 0xc9d3d8, .12, -.52 * k, .38, 14, 'metal').rotation.x = 1.4; }
 function klemm(q) { q.rotation.x = -.35; rb(q, .42, .56, .025, 0x9a6a3a, 0, 0, 0, .012); bx(q, .37, .47, .01, 0xffffff, 0, -.02, .02); bx(q, .16, .06, .03, 0xb9c1c6, 0, .25, .02, 'metal'); for (var i = 0; i < 4; i++) bx(q, .26, .014, .004, 0x7d8a96, 0, .12 - i * .09, .027); }
 
-// ---------------------------------------------------------------------- Die Eule
-function owlMesh() {
-  var g = new T.Group(), b = grp(g), B1 = 0x9a6b45, B2 = 0x7a5232, B3 = 0x5e3d24, H = 0xf1dcb8, G2 = 0xd6ad45, i, j, q;
-  q = sp(b, 1, B1, 0, 1.35, 0, 26, 'soft'); q.scale.set(1, 1.16, .94); q = sp(b, .8, H, 0, 1.12, .3, 22, 'soft'); q.scale.set(.98, 1.05, .76);
-  for (j = 0; j < 4; j++) for (i = -2; i <= 2; i++) { if (Math.abs(i) === 2 && j > 2) continue; var a = (i + (j % 2) * .5) * .3, y = 1.36 - j * .22; q = sp(b, .085, 0xd9b483, Math.sin(a) * .74, y, .28 + Math.cos(a) * .61 - Math.pow(y - 1.12, 2) * .55, 7, 'soft'); q.scale.set(1, .8, .35); q.rotation.y = a; }
-  [-1, 1].forEach(function (s) {
-    q = sp(b, .46, H, s * .36, 1.86, .52, 18, 'soft'); q.scale.z = .62; q = sp(b, .33, 0xffffff, s * .36, 1.88, .7, 18, 'paint'); q = sp(b, .2, 0xe8a23a, s * .345, 1.88, .88, 14, 'paint'); q.scale.z = .7; q = sp(b, .13, 0x14161a, s * .335, 1.88, .97, 12, 'paint'); q.scale.z = .6; sp(b, .042, 0xffffff, s * .33 - .04, 1.94, 1.045, 7, 'soft'); q = sp(b, .3, B2, s * .4, 2.2, .52, 10, 'soft'); q.scale.set(1.15, .22, .7); q.rotation.z = s * .35;
-    q = cy(b, .015, .2, .62, B2, s * .6, 2.55, .1, 9, 'soft'); q.rotation.z = -s * .5; q = cy(b, .01, .1, .4, H, s * .59, 2.53, .17, 7, 'soft'); q.rotation.z = -s * .5;
-    var f = grp(b, s * .9, 1.55, -.05); f.rotation.z = s * .16; for (i = 0; i < 9; i++) { q = sp(f, .26, i % 2 ? B2 : B3, s * (.06 + (i % 3) * .015), -.1 - Math.floor(i / 3) * .3, .26 - (i % 3) * .26, 10, 'soft'); q.scale.set(.32, 1.05, .72); }
-    [-.13, 0, .13].forEach(function (x) { q = sp(g, .13, 0xe8a23a, s * .36 + x, .1, .42 - Math.abs(x) * .6, 8, 'soft'); q.scale.set(.6, .55, 1.5); }); cy(g, .07, .08, .4, 0xe8a23a, s * .36, .26, .15, 8, 'soft');
-  });
-  // Federn auf Rücken und Kopf
-  for (j = 0; j < 7; j++) { var y2 = 2.3 - j * .26, rr2 = Math.sqrt(Math.max(.05, 1 - Math.pow((y2 - 1.35) / 1.16, 2))), n2f = Math.max(5, Math.round(rr2 * 10)); for (i = 0; i < n2f; i++) { var a2 = 1.75 + (i + (j % 2) * .5) / n2f * 2.8; q = sp(b, .2, [B2, 0x8a5e3c, 0xa87a50][(i + j) % 3], Math.sin(a2) * rr2 * .97, y2, Math.cos(a2) * rr2 * .92, 8, 'soft'); q.scale.set(.85, 1.15, .3); q.rotation.set(0, a2, 0); } }
-  q = cy(b, .0, .13, .42, 0xe8a23a, 0, 1.62, 1.0, 10, 'paint'); q.rotation.x = 2.0; for (i = -1; i <= 1; i++) { q = sp(b, .3, B3, i * .2, .72, -.86, 9, 'soft'); q.scale.set(.5, .4, 1.3); q.rotation.x = .5; }
-  q = to(b, .82, .14, G2, 0, 1.36, .02, 0, 'soft', 26); q.rotation.x = 1.62; rb(b, .26, .62, .1, G2, .5, 1.02, .82, .05, 'soft').rotation.set(-.12, .5, .1); // Schal
-  q = grp(b, 0, 1.18, -.86); rb(q, .95, .8, .36, 0xb3402a, 0, 0, 0, .14, 'soft'); rb(q, .7, .34, .14, 0x8c2f20, 0, -.14, -.2, .06, 'soft'); bx(q, .1, .1, .05, G2, 0, .02, -.28, 'metal'); // Rucksack
-  g.userData.body = b; g.userData.dyn = true; g.scale.setScalar(1.12); return g;
-}
-
 // ---------------------------------------------------------------------- Aufbau der Stadt
 var STEH = { // wo die Leute vor ihrem Haus stehen (x, Abstand vor der Front)
   restaurant: [[-1.9, 2.3], [1.7, 2.9]], hospital: [[-4.6, -2.2], [2.6, -2.2]], park: [[7.6, -5], [-1.4, -2.6]], farm: [[4.4, -2]], school: [[3.2, -2.6]], church: [[2.6, .6]], space: [[-4, -2.8]], site: [[4.4, .4]], bakery: [[-2.2, 1.9]], butcher: [[2.3, 1.9]], vet: [[-2.6, 1.9]],
@@ -298,7 +279,7 @@ function weltStep(dt, t) {
     var zurEule = d < 19 && folg; r.mode = zurEule ? r.gruss : r.ruhe; var ziel = r.fest || !zurEule ? (r.fest ? r.basis - r.hf.rotation.y : Math.sin(t * .13 + r.ph) * .3) : Math.max(-1.1, Math.min(1.1, angd(Math.atan2(dx, dz), r.hf.rotation.y))); turn(r.g, ziel, dt * 3); if (r.geige) geigen(r, t); if (d < 60 || !folg) animP(r, t, dt); });
   w.geher.forEach(function (g) { var a = wegPos(g, g.s), r = g.r, d = Math.hypot(o.x - a.x, o.z - a.z), auf = aufStreifen(a), vorne = auf || aufStreifen(wegPos(g, g.s + 1)), zu = vorne && !auf && w.cars.some(function (c) { return aufWeg(c, g); }), warte = zu || vorne && !auf && (faehrt && d < 17 || w.cars.some(function (c) { return Math.hypot(c.g.position.x - a.x, c.g.position.z - a.z) < 12 && c.vv > 1; }));
     g.x = a.x; g.z = a.z; g.strf = vorne && !zu; if (!warte) g.s += dt * g.v; r.g.visible = d < nah; if (!r.g.visible) return; var b = wegPos(g, g.s + .6); r.g.position.set(a.x, 0, a.z); turn(r.g, Math.atan2(b.x - a.x, b.z - a.z), dt * 6); r.mode = warte ? 'idle' : 'walk'; if (d < 60 || !folg) animP(r, t, dt); });
-  // Schatten: folgt der Eule, auf ganze Bildpunkte gerundet, damit die Ränder nicht flimmern
+  // Schatten: folgt dem Kind, auf ganze Bildpunkte gerundet, damit die Ränder nicht flimmern
   var hl = folg ? 58 : Math.min(230, Math.max(70, ch * 1.05)), cx = folg ? o.x + Math.cos(OW.hd) * 18 : (CAM.look || o).x, cz = folg ? o.z + Math.sin(OW.hd) * 18 : (CAM.look || o).z, st = hl * 2 / 2048 * 16, c = w.sun.shadow.camera; cx = Math.round(cx / st) * st; cz = Math.round(cz / st) * st; hl = Math.round(hl / 10) * 10;
   if (c.right !== hl) { c.left = c.bottom = -hl; c.right = c.top = hl; c.updateProjectionMatrix(); } w.sun.target.position.set(cx, 0, cz); w.sun.position.set(cx - 150, 260, cz + 170); if (w.q < 3 && (LOOP.last % (folg ? 2 : 6) === 0 || w.snapS)) { w.ren.shadowMap.needsUpdate = true; w.snapS = 0; }
   w.scene.fog.near = 180 + ch * 1.6; w.scene.fog.far = 1300 + ch * 2.5; var nn = folg ? .6 : Math.max(1, ch * .1); if (w.cam.near !== nn) { w.cam.near = nn; w.cam.updateProjectionMatrix(); }

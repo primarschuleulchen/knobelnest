@@ -256,7 +256,7 @@ function animP(r, t, dt) {
  /* Velo: fahren (Pedalstellung r.tritt), anhalten mit einem Fuss am Boden, jubeln mit einem Arm */
  else if(m==='ride'||m==='stop'||m==='radjoy'){const q=r.rq,los=m==='ride',bz=r.bz=(r.bz??0)+((los?-.42*q:-.03)-(r.bz??0))*Math.min(1,dt*9);r.b.position.z=bz;fy=los?1.67*q:(r.la+r.lb)*.985+.135;
   for(const i of[0,1]){const u=(r.tritt||0)+i*3.1416;[l[i],k[i]]=legTo(r,fy,Math.sin(u)*.17*q-bz,.5*q+.15+Math.cos(u)*.17*q)}if(!los)[l[0],k[0]]=legTo(r,fy,.06,.135);ab=los?[0,0]:[.1,0];
-  sr=0;f=[.12,.12];const jb=m==='radjoy';lean=los?.36:jb?.02:.12;hx=los?-.3:jb?-.14:-.05;hy=los?0:Math.sin(w*1.2)*.35;gr=[1.1,1.1];IK=[-1,1].map(i=>[V3(i*.36*q,1.74*q+.06-(r.py||0),.2*q-bz),V3(i,-.45,-.5)]);if(jb){IK[1]=null;z[1]=2.45;e[1]=-.35;ez=Math.sin(w*6)*.45;gr[1]=.05}}
+  sr=0;f=[.12,.12];const jb=m==='radjoy';lean=los?.36:jb?.02:.12;hx=los?-.3:jb?-.14:-.05;hy=los?0:Math.sin(w*1.2)*.35;gr=[1.1,1.1];IK=[-1,1].map(i=>[V3(i*.36*q,1.74*q+.06-(r.py||0),.2*q-bz),V3(i,-.45,-.5)]);if(los&&r.zeig){const i=r.zeig==='L'?1:0;IK[i]=null;a[i]=-.1;z[i]=i?1.6:-1.6;e[i]=-.05;gr[i]=.1}if(jb){IK[1]=null;z[1]=2.45;e[1]=-.35;ez=Math.sin(w*6)*.45;gr[1]=.05}}
  else if(m==='joy'){const q=Math.max(0,Math.sin(w*4.6)),v=Math.max(0,-Math.sin(w*4.6));z=[-2.4,2.4];e=[-.4,-.4];jump=q*.3;l=[-v*.35,-v*.35];k=[v*.75,v*.75];f=[-v*.4+q*.4,-v*.4+q*.4];gr=[1.3,1.3];hy=0;hx=-.12;sr=0}
  else if(m==='point'){a[1-free]=-1.42+Math.sin(w*2.2)*.05;z[1-free]=(free?-1:1)*-.1;e[1-free]=-.12;gr[1-free]=.12;IK=[null,null];IK[free]=HIP(free?1:-1);tw=(free?1:-1)*.12;hy=Math.sin(w*.9)>.55?(fl?.7:-.7):0;lean=.05}
  else if(m==='clap'){const u=.06+.13*Math.abs(Math.sin(w*5.4));IK=[-1,1].map(i=>[V3(i*u,r.J[2].y+.32,.62),V3(i,-.7,-.1)]);gr=[.1,.1];hx=-.05;hy*=.5}

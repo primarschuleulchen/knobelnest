@@ -299,7 +299,7 @@
   var GD_VER = '2'; // Gedächtniskiste (gedaechtnis/, gebaut mit werkstatt/spiele/gedaechtnis/bauen.py)
   var RO_VER = '2'; // Rechenoperationen (rechenoperationen/, gebaut mit werkstatt/spiele/rechenoperationen/bauen.py)
   var KS_VER = '38'; // Knobelspiele (knobelspiele/, gebaut mit werkstatt/spiele/knobelspiele/bauen.py)
-  var EN_VER = '22'; // Englisch-Spiele (englisch/, gebaut mit werkstatt/spiele/englisch/bauen.py)
+  var EN_VER = '23'; // Englisch-Spiele (englisch/, gebaut mit werkstatt/spiele/englisch/bauen.py)
   var PL = null;
   function openPlayer(title, html, onMsg, onClose, seed) {
     closePlayer();
@@ -2252,6 +2252,7 @@
     T.cls = (T.classes.filter(function (c) { return c.id === saved; })[0] || T.classes[0] || {}).id || null;
     T.games = await DB.listGames();
     await knobelnUmzug();
+    await ridersUmzug();
     await wdtSync();
     wdtVorne(T.games);
     await T.loadClass();
@@ -2750,6 +2751,16 @@
       await DB.sharedSet('umzuege', Object.assign({}, u, { knobeln: true }));
       if (gs.length) T.games = await DB.listGames();
     } catch (e) { console.warn('Umzug Knobeln:', e); }
+  }
+  // «Owl Town» heisst seit Version 23 des Spiels «City Riders»: Titel in der Spieleliste nachführen
+  async function ridersUmzug() {
+    if (!T.me || !T.me.is_admin) return;
+    try {
+      var gs = T.games.filter(function (g) { return String(g.title || '').trim().toLowerCase() === 'owl town'; });
+      for (var i = 0; i < gs.length; i++) { var g = gs[i];
+        await DB.saveGame({ id: g.id, title: 'City Riders', description: g.description, fach: g.fach, thema: g.thema, stufe: g.stufe, for_all: g.for_all, sort: g.sort }); }
+      if (gs.length) T.games = await DB.listGames();
+    } catch (e) { console.warn('Umzug City Riders:', e); }
   }
   var WDT_VER = 2; // gleich wie <meta name="wdt-version"> in spiele/wort-des-tages.html
   async function wdtSync() {
