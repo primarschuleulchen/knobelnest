@@ -246,9 +246,10 @@ function buildWorld() {
       var le = document.createElement('div'); le.className = 'pl wk'; le.textContent = J[0]; w.plWrap.appendChild(le); w.workers.push({ job: J[0], place: L.place, r: r, p: r.g, lb: { visible: true, el: le, H: r.top * 1.15 + (/chef|baker/.test(J[0]) ? 1.1 : .75) }, box: n });
     });
   });
-  // Passanten spazieren auf dem Trottoir um die Häuserblöcke
-  w.geher = []; [['_mia', 1, 1], ['_leo', 0, 1], ['_zoe', 1, 0], ['_sam', 2, 2], ['_anna', 0, 0], ['_frau', 2, 1], ['_mann', 1, 2], ['_dame', 0, 2], ['_opa', 1, 3], ['_anna', 4, 1], ['_mann', 4, 0], ['_dame', 4, 2], ['_leo', 2, 0]].forEach(function (a, n) {
-    var ps = [[a[1], a[2]], [a[1] + 1, a[2]], [a[1] + 1, a[2] + 1], [a[1], a[2] + 1]].map(function (b) { return { x: GX[b[0]], z: GZ[b[1]] }; }), fw = fahrweg(ps, 5.35, 1.6, n % 2), r = person(sc, 0, 0, { m: a[0], mode: 'walk' }); if (fw.per > 0) { w.geher.push(Object.assign(fw, { r: r, v: 1.9 + (n % 3) * .15 })); fw = w.geher[w.geher.length - 1]; fw.s = (n * 41) % fw.per; }
+  // Passanten bleiben auf dem Trottoir; wer um zwei Blöcke spaziert, geht über die Fussgängerstreifen
+  // [Aussehen, Block i, j, letzter Block i, j]
+  w.geher = []; [['_mia', 1, 1], ['_leo', 0, 1, 0, 2], ['_zoe', 0, 0, 1, 0], ['_sam', 2, 2], ['_anna', 0, 0], ['_frau', 2, 1], ['_mann', 1, 2], ['_dame', 0, 2, 0, 3], ['_opa', 0, 3, 1, 3], ['_anna', 4, 1, 4, 2], ['_mann', 4, 0, 4, 1], ['_dame', 4, 2, 4, 3], ['_leo', 2, 0]].forEach(function (a, n) {
+    var fw = gehweg(a[1], a[2], a[3] == null ? a[1] : a[3], a[4] == null ? a[2] : a[4], n % 2), r = person(sc, 0, 0, { m: a[0], mode: 'walk' }); if (fw.per > 0) { w.geher.push(Object.assign(fw, { r: r, v: 1.9 + (n % 3) * .15 })); fw = w.geher[w.geher.length - 1]; fw.s = (n * 41) % fw.per; }
   });
   // Tauben auf dem Platz
   kinderBauen(w); // Spielfigur, die vier Kinder und die Würfel der Auswahl (start.js)
@@ -261,6 +262,23 @@ function fahrweg(ps, off, r, gegen) {
   for (k = 0; k < n; k++) { var a = C[(k + n - 1) % n], b = C[k], c = C[(k + 1) % n], l1 = Math.hypot(b.x - a.x, b.z - a.z), l2 = Math.hypot(c.x - b.x, c.z - b.z), u = { x: (a.x - b.x) / l1, z: (a.z - b.z) / l1 }, v = { x: (c.x - b.x) / l2, z: (c.z - b.z) / l2 }; for (var i = 0; i <= 8; i++) { var t = i / 8, A = (1 - t) * (1 - t), B = t * t; Q.push({ x: b.x + u.x * r * A + v.x * r * B, z: b.z + u.z * r * A + v.z * r * B }); } }
   var per = 0; Q.forEach(function (p, i) { var q = Q[(i + 1) % Q.length]; p.s = per; p.l = Math.hypot(q.x - p.x, q.z - p.z); per += p.l; }); return { Q: Q, per: per, s: 0, i: 0 };
 }
+// Weg der Fussgänger: GW = Abstand zur Strassenmitte auf dem Trottoir, ZS = Mitte der Fussgängerstreifen, um den Kreisel im Bogen
+var GW = 5.35, ZS = 6.7;
+function gehweg(i0, j0, i1, j1, gegen) {
+  var P = [], Q = [], per = 0, x0 = GX[i0] + GW, x1 = GX[i1 + 1] - GW, z0 = GZ[j0] + GW, z1 = GZ[j1 + 1] - GW, d = ZS - GW, k;
+  function ecke(x, z, sx, sz) { // sx, sz = Richtung ins Innere des Blocks
+    if (Math.hypot(x - sx * GW - RBX, z - sz * GW - RBZ) > 1) { P.push([x, z]); return; }
+    var A = [], r = 15, w0 = Math.asin(GW / r); for (var i = 0; i <= 8; i++) { var w = w0 + (Math.PI / 2 - 2 * w0) * i / 8; A.push([RBX + sx * r * Math.sin(w), RBZ + sz * r * Math.cos(w)]); } if (sx * sz > 0) A.reverse(); P = P.concat(A.reverse());
+  }
+  function quer(a, b, achse, fest, innen) { // Seite von a nach b: bei jeder Querstrasse zum Streifen ausweichen
+    (achse ? GZ : GX).filter(function (g) { return g > Math.min(a, b) && g < Math.max(a, b); }).sort(function (p, q) { return (p - q) * (b - a); }).forEach(function (g) { var s = b > a ? 1 : -1; [[-8.5, 0], [-6, 1], [6, 1], [8.5, 0]].forEach(function (e) { var u = g + s * e[0], v = fest + innen * d * e[1]; P.push(achse ? [v, u] : [u, v]); }); });
+  }
+  ecke(x0, z0, 1, 1); quer(x0, x1, 0, z0, 1); ecke(x1, z0, -1, 1); quer(z0, z1, 1, x1, -1); ecke(x1, z1, -1, -1); quer(x1, x0, 0, z1, -1); ecke(x0, z1, 1, -1); quer(z1, z0, 1, x0, 1); if (gegen) P.reverse();
+  for (k = 0; k < P.length; k++) { var a = P[(k + P.length - 1) % P.length], b = P[k], c = P[(k + 1) % P.length], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(1.4, l1 * .45, l2 * .45); for (var i = 0; i <= 5; i++) { var t = i / 5, A = (1 - t) * (1 - t) * r, B = t * t * r; Q.push({ x: b[0] + (a[0] - b[0]) / l1 * A + (c[0] - b[0]) / l2 * B, z: b[1] + (a[1] - b[1]) / l1 * A + (c[1] - b[1]) / l2 * B }); } }
+  Q.forEach(function (p, i) { var q = Q[(i + 1) % Q.length]; p.s = per; p.l = Math.hypot(q.x - p.x, q.z - p.z); per += p.l; }); return { Q: Q, per: per, s: 0, i: 0 };
+}
+// Liegt der Punkt auf einem Fussgängerstreifen?
+function aufStreifen(p) { var f = function (L, v) { return L.reduce(function (m, g) { return Math.min(m, Math.abs(v - g)); }, 1e9); }, a = f(GX, p.x), b = f(GZ, p.z); return b < 4.2 && a > 5.4 && a < 8 || a < 4.2 && b > 5.4 && b < 8; }
 function wegPos(f, s) { s = (s % f.per + f.per) % f.per; var Q = f.Q, i = Q.length - 1; for (var k = 0; k < Q.length; k++) if (Q[k].s > s) { i = k - 1; break; } var p = Q[i], q = Q[(i + 1) % Q.length], t = p.l ? (s - p.s) / p.l : 0; return { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t }; }
 function backeFigur(r) { [r.hat, r.back, r.huefte].forEach(function (g) { if (g.children.length) bakeOhne(g); }); r.b.children.slice().forEach(function (c) { if (c.isGroup && c !== r.bogen) bakeOhne(c); }); }
 function bakeOhne(g) { bake(g); g.traverse(function (m) { if (m.isMesh) m.frustumCulled = false; }); }
@@ -268,8 +286,9 @@ function zug(p) { var g = grp(p, 0, 0, 243); for (var k = 0; k < 4; k++) { var v
 
 // ---------------------------------------------------------------------- Bewegung in der Stadt (jedes Bild)
 function weltStep(dt, t) {
-  var w = WD, o = w.owl.position, folg = CAM.mode === 'follow', ch = w.cam.position.y; w.waves.offset.set(t * .012, t * .02); w.waves2.offset.set(t * .01, -t * .05);
+  var w = WD, oo = w.owl.position, o = { x: oo.x - Math.sin(OW.hd) * HELD.off, z: oo.z + Math.cos(OW.hd) * HELD.off }, faehrt = OW.mv && w.imSpiel, folg = CAM.mode === 'follow', ch = w.cam.position.y; w.waves.offset.set(t * .012, t * .02); w.waves2.offset.set(t * .01, -t * .05);
   w.cars.forEach(function (c) { var dx = o.x - c.g.position.x, dz = o.z - c.g.position.z, d = Math.hypot(dx, dz), vor = -Math.sin(c.g.rotation.y) * dx - Math.cos(c.g.rotation.y) * dz, quer = Math.abs(Math.cos(c.g.rotation.y) * dx - Math.sin(c.g.rotation.y) * dz), brems = d < 10 && vor > 0 ? (quer < 1.6 ? 0 : .5) : 1; w.cars.forEach(function (e) { if (e === c) return; var ex = e.g.position.x - c.g.position.x, ez = e.g.position.z - c.g.position.z, ed = Math.hypot(ex, ez); if (ed < 11 && ed > .1 && angNah(c.g.rotation.y, e.g.rotation.y) && -Math.sin(c.g.rotation.y) * ex - Math.cos(c.g.rotation.y) * ez > ed * .7) brems = 0; });
+    if (brems) w.geher.forEach(function (e) { if (!brems || !e.strf || Math.hypot(e.x - c.g.position.x, e.z - c.g.position.z) > 11) return; for (var v = 3; v < 8; v += 1) { var p = wegPos(c, c.s + v); if (Math.hypot(p.x - e.x, p.z - e.z) < 3.3) { brems = 0; return; } } }); // hält vor dem Fussgängerstreifen
     c.vv = (c.vv == null ? c.v : c.vv) + (c.v * brems - (c.vv == null ? c.v : c.vv)) * Math.min(1, dt * 4); c.s += dt * c.vv; var a = wegPos(c, c.s - 1.4), b = wegPos(c, c.s + 1.4); c.g.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); c.g.rotation.y = Math.atan2(a.x - b.x, a.z - b.z); });
   w.bew.forEach(function (b) { b.g.position.y = b.y + Math.sin(t * 1.3 + b.ph) * .06; b.g.rotation.z = Math.sin(t * 1.1 + b.ph) * .03; });
   var zu = w.zug.userData; zu.t = (zu.t == null ? 20 : zu.t + dt) % 60; var zt = zu.t; w.zug.position.x = zt < 18 ? 66 - Math.pow(18 - zt, 2) * 1.35 : zt < 34 ? 66 : 66 + Math.pow(zt - 34, 2) * 1.1; w.zug.visible = w.zug.position.x < 620;
@@ -277,12 +296,15 @@ function weltStep(dt, t) {
   var nah = folg ? 85 : w.nah ? w.nah : ch < 90 ? 1e4 : 0;
   w.workers.forEach(function (a) { var r = a.r; r.g.getWorldPosition(P0()); var dx = o.x - PO.x, dz = o.z - PO.z, d = Math.hypot(dx, dz); r.hf.visible = (folg ? d : PO.distanceTo(w.cam.position)) < nah || nah > 1e3; if (!r.hf.visible) return; if (!folg && (LOOP.last + a.box) % 3) return;
     var zurEule = d < 19 && folg; r.mode = zurEule ? r.gruss : r.ruhe; var ziel = r.fest || !zurEule ? (r.fest ? r.basis - r.hf.rotation.y : Math.sin(t * .13 + r.ph) * .3) : Math.max(-1.1, Math.min(1.1, angd(Math.atan2(dx, dz), r.hf.rotation.y))); turn(r.g, ziel, dt * 3); if (r.geige) geigen(r, t); if (d < 60 || !folg) animP(r, t, dt); });
-  w.geher.forEach(function (g) { var a = wegPos(g, g.s), r = g.r, d = Math.hypot(o.x - a.x, o.z - a.z); g.s += dt * g.v; r.g.visible = d < nah; if (!r.g.visible) return; var b = wegPos(g, g.s + .6); r.g.position.set(a.x, 0, a.z); turn(r.g, Math.atan2(b.x - a.x, b.z - a.z), dt * 6); r.mode = 'walk'; if (d < 60 || !folg) animP(r, t, dt); });
+  w.geher.forEach(function (g) { var a = wegPos(g, g.s), r = g.r, d = Math.hypot(o.x - a.x, o.z - a.z), auf = aufStreifen(a), vorne = auf || aufStreifen(wegPos(g, g.s + 1)), zu = vorne && !auf && w.cars.some(function (c) { return aufWeg(c, g); }), warte = zu || vorne && !auf && (faehrt && d < 17 || w.cars.some(function (c) { return Math.hypot(c.g.position.x - a.x, c.g.position.z - a.z) < 12 && c.vv > 1; }));
+    g.x = a.x; g.z = a.z; g.strf = vorne && !zu; if (!warte) g.s += dt * g.v; r.g.visible = d < nah; if (!r.g.visible) return; var b = wegPos(g, g.s + .6); r.g.position.set(a.x, 0, a.z); turn(r.g, Math.atan2(b.x - a.x, b.z - a.z), dt * 6); r.mode = warte ? 'idle' : 'walk'; if (d < 60 || !folg) animP(r, t, dt); });
   // Schatten: folgt der Eule, auf ganze Bildpunkte gerundet, damit die Ränder nicht flimmern
   var hl = folg ? 58 : Math.min(230, Math.max(70, ch * 1.05)), cx = folg ? o.x + Math.cos(OW.hd) * 18 : (CAM.look || o).x, cz = folg ? o.z + Math.sin(OW.hd) * 18 : (CAM.look || o).z, st = hl * 2 / 2048 * 16, c = w.sun.shadow.camera; cx = Math.round(cx / st) * st; cz = Math.round(cz / st) * st; hl = Math.round(hl / 10) * 10;
   if (c.right !== hl) { c.left = c.bottom = -hl; c.right = c.top = hl; c.updateProjectionMatrix(); } w.sun.target.position.set(cx, 0, cz); w.sun.position.set(cx - 150, 260, cz + 170); if (w.q < 3 && (LOOP.last % (folg ? 2 : 6) === 0 || w.snapS)) { w.ren.shadowMap.needsUpdate = true; w.snapS = 0; }
   w.scene.fog.near = 180 + ch * 1.6; w.scene.fog.far = 1300 + ch * 2.5; var nn = folg ? .6 : Math.max(1, ch * .1); if (w.cam.near !== nn) { w.cam.near = nn; w.cam.updateProjectionMatrix(); }
 }
+// Steht ein Auto auf dem Streifen, den der Fussgänger gleich betritt?
+function aufWeg(c, g) { var P = c.g.position, r = c.g.rotation.y; if (Math.hypot(P.x - g.x, P.z - g.z) > 12) return false; for (var k = 0; k < 10; k++) { var p = wegPos(g, g.s + k), x = p.x - P.x, z = p.z - P.z; if (Math.abs(Math.sin(r) * x + Math.cos(r) * z) < 2.7 && Math.abs(Math.cos(r) * x - Math.sin(r) * z) < 1.4) return true; } return false; }
 function angNah(a, b) { return Math.abs(angd(a, b)) < .6; }
 var PO = null; function P0() { return PO = PO || V3(0, 0, 0); }
 function geigen(r, t) { var k = r.k, s = Math.sin(t * 2.6) * .22, y = 2.42 * k; var u = .55 + s; y = 2.84 * k; r.halt[0][0].set(.5 - .62 * u, y - .16, .5 + .78 * u); r.bogen.position.set(.5 - .62 * s, y, .5 + .78 * s); r.bogen.rotation.set(0, .9, 0); }
