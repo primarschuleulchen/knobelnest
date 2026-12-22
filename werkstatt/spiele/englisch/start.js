@@ -10,7 +10,7 @@ var HELD = { mode: 'idle', da: false, joy: 0, off: 0, neig: 0, hd: 0, weg: 0, x:
 function heldNr() { var k = typeof ST !== 'undefined' ? +ST.kind : 0; return KIND[k] ? k : 0; }
 
 // Wo in der Stadt welche Stufe sitzt: Ort oder Punkt [x, z, Höhe]; die letzte ist «Free ride»
-var HUBORT = ['library', 'firestation', 'postoffice', [209, 52, 4], 'KREISEL', 'court', 'park'], HUBCOL = ['#3f8fd0', '#e0662f', '#c2458a', '#8a5cc0', '#d8492f', '#1f9a8f', '#c4952f'];
+var HUBORT = ['library', 'firestation', 'postoffice', [209, 52, 4], 'KREISEL', 'court', 'park'], HUBFARBE = { offen: '#bfe2f8', an: '#f8dc8c', fertig: '#cfe6bf' };
 function hubPunkt(i) {
   var o = HUBORT[i]; if (o === 'KREISEL') return { x: RBX, z: RBZ, h: 4 }; if (typeof o !== 'string') return { x: o[0], z: o[1], h: o[2] };
   var L = LOTS.filter(function (l) { return l.place === o; })[0]; return { x: L.x, z: L.z, h: Math.min(26, L.top || 8) };
@@ -25,7 +25,6 @@ function kinderBauen(w) {
     b.scale.setScalar(r.k); if (K.n === 'Zoe') { rb(b, .15, .34, .42, K.sack[0], 0, 0, 0, .06, 'soft'); rb(b, .17, .18, .44, K.sack[1], 0, .09, 0, .05, 'soft'); } else { rb(b, .56, .7, .26, K.sack[0], 0, 0, 0, .11, 'soft'); rb(b, .44, .3, .12, K.sack[1], 0, -.14, -.16, .05, 'soft'); rb(b, .5, .1, .28, K.sack[1], 0, .25, -.01, .05, 'soft'); bx(b, .1, .03, .02, 0xf4f1e8, 0, -.04, -.225); } // Zoe: Umhängetasche, damit man die langen Haare sieht
     backeFigur(r); r.helm = velohelm(r, K.rad[0], K.rad[1]); r.rad = fahrrad(w.owl.userData.body, K.rad[0], K.rad[1], r.rq = (r.la + r.lb) / 1.42); return r;
   });
-  w.eule = owlMesh(); w.eule.userData.body.userData.dyn = true; bake(w.eule.userData.body); g.add(w.eule); w.eule.position.set(5.6, 0, w.platzZ - .3); w.eule.rotation.y = -.25; w.eule.scale.setScalar(.82);
   // Würfel über den Orten
   w.pins = grp(w.scene); w.pins.visible = false; w.pins.userData.dyn = true;
   w.pin = HUBORT.map(function (o, i) {
@@ -44,25 +43,32 @@ function kinderStellen(imSpiel) {
     r.rad.g.visible = r.helm.visible = mit; r.b.position.z = r.bz = 0; r.c = r.qa = r.py = null; r.tritt = 1.2; radStep(r.rad, r.tritt, 0);
     r.g.position.set(mit ? 0 : r.x0, 0, mit ? 0 : w.platzZ); r.g.rotation.y = 0; r.g.visible = mit || !imSpiel; if (mit) { r.mode = 'stop'; r.t = null; }
   });
-  w.eule.visible = !imSpiel; w.workers.forEach(function (a) { if (a.place === 'school') a.r.g.visible = imSpiel; }); // die Lehrerin steht sonst hinter den Kindern
+  w.workers.forEach(function (a) { if (a.place === 'school') a.r.g.visible = imSpiel; }); // die Lehrerin steht sonst hinter den Kindern
 }
 function kinderStep(dt, t) {
   var w = WD, h = heldNr(), n = performance.now();
   if (w.imSpiel) { // fährt rechts auf der Strasse, legt sich in die Kurve; die Pedale drehen sich mit dem Weg
-    var r = w.kinder[h], o = w.owl.position, b = w.owl.userData.body, los = HELD.mode === 'ride', ds = Math.hypot(o.x - HELD.x, o.z - HELD.z), dr = angd(OW.hd, HELD.hd) / Math.max(.001, dt); if (ds > 4) ds = 0; HELD.x = o.x; HELD.z = o.z; HELD.hd = OW.hd; HELD.weg += ds; r.tritt = (r.tritt + ds * .55) % 6.2832;
+    var r = w.kinder[h], o = w.owl.position, b = w.owl.userData.body, los = HELD.mode === 'ride', ds = Math.hypot(o.x - HELD.x, o.z - HELD.z), dr = angd(OW.hd, HELD.hd) / Math.max(.001, dt); if (ds > 4) ds = 0; HELD.x = o.x; HELD.z = o.z; HELD.hd = OW.hd; HELD.weg += ds; r.tritt = (r.tritt + ds * .42) % 6.2832;
     HELD.off += ((OW.tr ? .7 : 1.7) - HELD.off) * Math.min(1, dt * 7); HELD.neig += ((los ? Math.max(-.26, Math.min(.26, dr * .12)) : .05) - HELD.neig) * Math.min(1, dt * 8);
-    b.position.x = -HELD.off; b.rotation.z = HELD.neig; r.mode = los ? 'ride' : n < HELD.joy ? 'radjoy' : 'stop'; radStep(r.rad, r.tritt, HELD.weg); animP(r, t, dt); return;
+    b.position.x = -HELD.off; b.rotation.z = HELD.neig; r.zeig = HELD.zeig; r.mode = los ? 'ride' : n < HELD.joy ? 'radjoy' : 'stop'; radStep(r.rad, r.tritt, HELD.weg); animP(r, t, dt); return;
   }
   if (w.cam.position.y > 60) { if (LOOP.last % 3) return; dt *= 3; }
   w.kinder.forEach(function (r, i) {
     r.mode = i === h ? (n < HELD.joy ? 'joy' : HELD.feier ? 'joy' : 'wave') : HELD.feier ? 'clap' : ['hips', 'idle', 'hips', 'idle'][i];
     var z = w.platzZ + (i === h ? 1.1 : 0); r.g.position.z += (z - r.g.position.z) * Math.min(1, dt * 5); animP(r, t, dt);
   });
-  w.eule.userData.body.position.y = Math.abs(Math.sin(t * 2.2)) * .06; w.eule.userData.body.rotation.y = Math.sin(t * .7) * .25;
 }
+// Alle Figuren einmal unsichtbar zeichnen, damit es später beim Fahren nicht stockt, wenn sie zum ersten Mal auftauchen
+function aufwaermen() {
+  var w = WD, L = []; if (!w || w.warm) return; w.warm = 1;
+  w.scene.traverse(function (o) { L.push([o, o.visible, o.frustumCulled]); }); var pins = w.pins; L.forEach(function (a) { a[0].visible = true; a[0].frustumCulled = false; }); pins.visible = false;
+  var t = new T.WebGLRenderTarget(16, 16), au = w.ren.shadowMap.needsUpdate; w.ren.setRenderTarget(t); w.ren.shadowMap.needsUpdate = true; w.ren.render(w.scene, w.cam); w.ren.setRenderTarget(null); w.ren.shadowMap.needsUpdate = au; t.dispose();
+  L.forEach(function (a) { a[0].visible = a[1]; a[0].frustumCulled = a[2]; }); w.snapS = 1;
+}
+function bilderDa() { return Object.keys(LEUTE.look).every(function (l) { return lookMats(l).every(function (m) { return m.map.image && m.map.image.complete !== false; }); }); }
 // Porträts für die Knöpfe: erst aufnehmen, wenn die Bilder der Figuren geladen sind
 function kindBilder() {
-  if (!KIND.every(function (K) { return lookMats(K.m).every(function (m) { return m.map.image && m.map.image.complete !== false; }); })) { setTimeout(kindBilder, 150); return; }
+  if (!KIND.every(function (K) { return lookMats(K.m).every(function (m) { return m.map.image && m.map.image.complete !== false; }); })) { setTimeout(kindBilder, 150); return; } setTimeout(function w() { if (bilderDa()) aufwaermen(); else setTimeout(w, 200); }, 60);
   document.querySelectorAll('[data-foto]').forEach(function (e) { var i = +e.dataset.foto; if (!BILDK[i]) BILDK[i] = foto(WD.kinder[i], WD.platz); if (!e.firstChild) e.innerHTML = BILDK[i]; });
 }
 
@@ -90,8 +96,8 @@ function buehne(cls, html) {
 }
 // Kamera vor den vier Kindern; frei = [verdeckt rechts, verdeckt unten]
 function schulKamera() {
-  resize(); var el = WD.el, W = el.clientWidth || 1, H = el.clientHeight || 1, f = WD.fr, asp = (W - f[0]) / H, tn = Math.tan(WD.cam.fov * Math.PI / 360), D = Math.max(11.5, 12.6 / (2 * tn * asp), 6.4 / (2 * tn * (H - f[1]) / H)), g = WD.platz, z = WD.platzZ;
-  g.updateWorldMatrix(true, false); CAM.mode = 'view'; CAM.view = { pos: g.localToWorld(V3(1.15, 3.1, z + D)), look: g.localToWorld(V3(1.15, 2.75, z)) }; CAM.fest = true; WD.nah = 60;
+  resize(); var el = WD.el, W = el.clientWidth || 1, H = el.clientHeight || 1, f = WD.fr, asp = (W - f[0]) / H, tn = Math.tan(WD.cam.fov * Math.PI / 360), D = Math.max(10.5, 9.8 / (2 * tn * asp), 6.4 / (2 * tn * (H - f[1]) / H)), g = WD.platz, z = WD.platzZ;
+  g.updateWorldMatrix(true, false); CAM.mode = 'view'; CAM.view = { pos: g.localToWorld(V3(0, 3.1, z + D)), look: g.localToWorld(V3(0, 2.75, z)) }; CAM.fest = true; WD.nah = 60;
 }
 var hoch = function () { return window.innerWidth < 640 || window.innerHeight > window.innerWidth; };
 function verdeckt(sel) { return function (W, H) { var p = app.querySelector(sel); if (!p) return [0, 0]; var r = p.getBoundingClientRect(); return hoch() ? [0, Math.max(0, H - r.top)] : [Math.max(0, W - r.left), 0]; }; }
@@ -99,7 +105,7 @@ function verdeckt(sel) { return function (W, H) { var p = app.querySelector(sel)
 // ---------------------------------------------------------------------- Start: Wer bist du?
 function intro() {
   mitWelt(function () {
-    buehne('b-start', '<div class="top w-top"><span style="flex:1"></span>' + sndBtn() + '</div><div class="w-titel"><span>Owl</span> <span>Town</span></div>' +
+    buehne('b-start', '<div class="top w-top"><span style="flex:1"></span>' + sndBtn() + '</div><div class="w-titel"><span>City</span> <span>Riders</span></div>' +
       '<div class="w-panel"><h2>Who are you?</h2><p>Wähle ein Kind. Es fährt mit dir durch die Stadt.</p><div class="w-wahl">' + KIND.map(function (K, i) { return '<button data-kind="' + i + '"><span class="w-foto" data-foto="' + i + '"></span><b>I’m ' + K.n + '.</b></button>'; }).join('') + '</div><button class="w-go" data-los>Start</button></div>');
     app.querySelectorAll('[data-kind]').forEach(function (b, i) { b.onclick = function () { wahl(i, true); }; });
     app.querySelector('[data-los]').onclick = function () { tone(520, .08); tone(780, .14); HELD.da = true; stopSay(); hub(); };
@@ -118,13 +124,13 @@ function hubSterne(i) { var s = KN.sterne('Stufe ' + (i + 1)), mx = +AW.max || 3
 function wuerfelBild(i, an) {
   var frei = i >= G.levels.length, fertig = !frei && hubSterne(i)[0] >= hubSterne(i)[1];
   return canvasTex(256, 256, function (g) {
-    g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); g.fillStyle = an ? '#ffd23c' : fertig ? '#4f9a3f' : HUBCOL[i]; g.fillRect(20, 20, 216, 216); g.fillStyle = an ? '#1f2421' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); g.fillStyle = an ? HUBFARBE.an : fertig ? HUBFARBE.fertig : HUBFARBE.offen; g.fillRect(20, 20, 216, 216); g.fillStyle = an ? '#7a5410' : fertig ? '#3f6a2c' : '#2f6b9c'; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (frei) { g.font = '90px "Patrick Hand", Arial'; g.fillText('Free', 128, 134); } else { g.font = '190px "Patrick Hand", Arial'; g.fillText(i + 1, 128, 142); }
   });
 }
 function hub() {
   mitWelt(function () {
-    var lv = hubStufen(), b = buehne('b-hub', '<div class="top w-top"><span style="flex:1"></span><button class="pill w-ich" data-ich><span class="w-foto" data-foto="' + heldNr() + '"></span>' + KIND[heldNr()].n + '</button>' + sndBtn() + '</div><div class="w-titel klein"><span>Owl</span> <span>Town</span></div>' +
+    var lv = hubStufen(), b = buehne('b-hub', '<div class="top w-top"><span style="flex:1"></span><button class="pill w-ich" data-ich><span class="w-foto" data-foto="' + heldNr() + '"></span>' + KIND[heldNr()].n + '</button>' + sndBtn() + '</div><div class="w-titel klein"><span>City</span> <span>Riders</span></div>' +
       '<div class="w-unten"><div class="w-ziel"><div class="w-ztx"><h2></h2><p></p></div><button class="w-go" data-los>Go!</button></div><div class="w-karten">' + lv.map(function (l, i) { return '<button data-w="' + i + '"><b>' + (l.frei ? '' : (i + 1) + ' · ') + h(l.name) + '</b><span class="w-st"></span></button>'; }).join('') + '</div></div>');
     var pw = document.createElement('div'); pw.className = 'w-pins'; b.appendChild(pw);
     WD.pin.forEach(function (p, i) { var e = p.el = document.createElement('button'); e.className = 'w-pin'; e.textContent = lv[i].name; e.tabIndex = -1; e.onclick = function () { hubWahl(i); }; pw.appendChild(e); p.w = 0; });

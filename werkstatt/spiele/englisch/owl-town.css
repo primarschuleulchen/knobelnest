@@ -147,3 +147,38 @@ body .top{position:fixed;top:0;left:0;right:0;z-index:6;max-width:none;margin:0;
 .im-portal .w-unten{padding-bottom:50px}.im-portal .mini{bottom:52px}
 @media (max-width:760px){.im-portal .mini{bottom:46px}.im-portal .tools{bottom:154px}}
 .toast{z-index:3}
+
+/* ===== Pastell-Look: hellblau und golden, wie Eulenkiste und Klassenkiste; Aufbau der Knöpfe und Karten wie «Emergency heroes» =====
+   Golden = der wichtigste Knopf (Start, Go!, Ziel, Weiter) und das Gewählte. Hellblau = alle anderen Knöpfe. Weiss = Karten. */
+:root{--bl:linear-gradient(180deg,#f3faff,#d3ebfb);--bl-r:#9fcbe9;--bl-t:#28587f;--go:linear-gradient(180deg,#fdf4d8,#f6dc95);--go-r:#dcb452;--go-t:#5f430c;--kante:0 4px 0 rgba(63,120,168,.20),0 10px 24px rgba(40,80,120,.20)}
+svg.ic{display:inline-block;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}svg.ic-los{fill:currentColor}.ic-pin{color:#c4952f}.mark .ic-pin{color:inherit}
+.pill,.go,.go.alt,.pad button,.cmin,.w-wahl button,.w-karten button{background:var(--bl);color:var(--bl-t);border:2px solid var(--bl-r);border-bottom-width:4px;border-radius:16px;box-shadow:0 6px 16px rgba(40,80,120,.16)}
+.tools .pill{background:var(--bl);border-radius:14px}
+.go.sun,.mark,.w-go,.tools .pill.on,.w-wahl .on,.w-karten .on,.w-karten button.on,.w-wahl button.on{background:var(--go);color:var(--go-t);border:2px solid var(--go-r);border-bottom-width:4px;box-shadow:0 6px 16px rgba(150,110,20,.20)}
+.w-go,.mark{border-bottom-width:5px;border-radius:18px}.w-go:active,.mark:active{border-bottom-width:2px}
+.pill:active,.go:active,.pad button:active{transform:translateY(2px);border-bottom-width:2px}
+.pad button{display:grid;place-items:center;padding:0;border-radius:18px}.pad button:active{background:var(--go);border-color:var(--go-r);color:var(--go-t)}
+.cmin{width:36px;height:36px;border-width:2px;border-radius:50%;display:grid;place-items:center;padding:0;box-shadow:none}
+.owbox .card,.w-panel,.w-ziel,.pp,.end{background:linear-gradient(180deg,#fff 0%,#fff 62%,#f1f8fe 100%);border:2px solid #cfe4f4;border-radius:24px;box-shadow:var(--kante)}
+.owbox .card{padding:12px 18px 14px}.owbox .card .hd{font-size:25px;line-height:1.2}.owbox .card .hd>.ic{color:#c4952f}
+.owbox .card .row{margin-top:10px}
+.top .t{background:linear-gradient(180deg,#fff,#f1f8fe);border:2px solid #cfe4f4;color:var(--bl-t);padding:7px 14px}
+.fort{border:2px solid var(--go-r);background:linear-gradient(180deg,#fff,#fdf6e0)}
+.steps{list-style:none;counter-reset:s;padding-left:0}.steps li{position:relative;counter-increment:s;padding:3px 8px 3px 38px;border-radius:14px}
+.steps li:not(.q)::before{content:counter(s);position:absolute;left:3px;top:4px;width:26px;height:26px;border-radius:50%;background:#dcf0fd;border:2px solid var(--bl-r);color:var(--bl-t);font-size:17px;line-height:23px;text-align:center}
+.steps li.q{margin-left:0;counter-increment:none}.steps li:not(.q):hover{background:#eaf5fd}
+.steps li.jetzt{background:#fbf3dc;outline:none;box-shadow:inset 0 0 0 2px var(--go-r)}.steps li.jetzt::before{background:#f8e3a8!important;border-color:var(--go-r)!important}
+.steps.rv li.ok::before{background:#e3f0d9;border-color:#9cc387;color:#2f5a22}.steps.rv li.no{border:0;box-shadow:inset 0 0 0 2px #e9a9a0}.steps.rv li.no::before{background:#fbdcd7;border-color:#e9a9a0;color:#8a2a22}
+.near{background:rgba(255,255,255,.94);color:var(--bl-t);border:2px solid #cfe4f4;box-shadow:0 4px 12px rgba(40,80,120,.18);bottom:90px}
+.toast{border:2px solid var(--go-r);background:linear-gradient(180deg,#fff,#fdf6e0);color:var(--go-t);box-shadow:var(--kante)}
+.mini{border:4px solid #fff;border-radius:18px;box-shadow:0 0 0 2px #cfe4f4,0 10px 22px rgba(40,80,120,.2)}
+.pl{background:rgba(227,243,254,.96);color:var(--bl-t);border-color:var(--bl-r)}.pl.wk{background:rgba(255,248,226,.96);color:var(--go-t);border-color:var(--go-r)}
+.w-pin{background:rgba(255,255,255,.95);color:var(--bl-t);border-color:var(--bl-r)}.w-pin.on{background:#f8e3a8;color:var(--go-t);border-color:var(--go-r)}
+.w-foto{border-color:#fff;box-shadow:0 0 0 2px var(--go-r)}.w-karten .w-st{color:#5f7f98}.w-karten .on .w-st{color:var(--go-t)}
+.w-karten .stars{color:#e0a92e}.w-karten .off{color:#fff}.w-karten .on .stars{color:#c4851a}.w-karten .on .off{color:#fff8e2}
+.w-titel{-webkit-text-stroke-color:#5fa3d3;filter:drop-shadow(0 5px 0 rgba(47,107,156,.35))}.w-titel span+span{color:#ffe08a}
+.end h2::after{content:"✦ ✧ ✦";display:block;font-size:12px;letter-spacing:.3em;color:var(--gold);margin-top:8px}.end .deko{display:none}
+.leg .r{background:#e0362c}.pp select{font:inherit;color:var(--bl-t);background:#f3faff;border:2px solid var(--bl-r);border-radius:12px;padding:3px 8px;max-width:100%}
+@media (max-width:760px){.owbox .card{padding:8px 12px 10px;border-radius:20px}.owbox .card .hd{font-size:20px}.steps li:not(.q)::before{width:22px;height:22px;line-height:19px;font-size:15px}.steps li{padding-left:32px}.near{bottom:226px}.pad button .ic{width:24px;height:24px}}
+.w-karten .off{color:#a9cde6}.w-karten .on .off{color:#dcbc6c}
+body:has(#owPop:not([hidden])) .top .t{visibility:hidden}
