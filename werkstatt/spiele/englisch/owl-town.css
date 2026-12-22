@@ -32,7 +32,7 @@
 .pad button:active{background:var(--sun);transform:scale(.95)}
 .mark{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--sun);border:2px solid var(--ink);border-radius:18px;font-size:24px;padding:8px 20px;min-height:58px;box-shadow:var(--sch);white-space:nowrap}
 .mark:active{transform:translateX(-50%) scale(.96)}
-.mini{position:absolute;right:12px;bottom:12px;width:216px;height:144px;border-radius:14px;border:3px solid #fff;box-shadow:var(--sch-k)}
+.mini{position:absolute;right:12px;bottom:12px;width:200px;height:150px;border-radius:14px;border:3px solid #fff;box-shadow:var(--sch-k)}
 .mini.aus{display:none}
 .near{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(31,36,33,.78);color:#fff;border-radius:14px;padding:4px 16px;font-size:20px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 .near.on{opacity:1}
@@ -57,7 +57,7 @@
   .owbox.review .card{max-height:55vh}
   .tools{top:auto;bottom:118px;right:8px;flex-direction:column}
   .pad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);left:8px;bottom:8px}
-  .mini{width:132px;height:88px;right:8px;bottom:8px}
+  .mini{width:124px;height:93px;right:8px;bottom:8px}
   .mark{bottom:122px;font-size:20px;min-height:48px;padding:6px 14px}
   .near{bottom:224px;font-size:16px;max-width:calc(100% - 20px)}
 }
@@ -122,3 +122,6 @@
 
 .pf-reihe.frei{grid-template-columns:1fr}.pf-reihe.frei .pf-karte{max-width:560px;margin:0 auto;position:relative;z-index:1;background:#fff}
 .pf-karte .pf-ic{font-size:30px;flex:none}
+/* In der Klassenkiste liegt oben links der runde Zurück-Knopf des Portals: «← Stufen» daneben statt darunter */
+.im-portal .top:not(.pf-top){padding-left:88px}
+@media (max-width:480px){.im-portal .top:not(.pf-top) .pill{padding-left:10px;padding-right:10px}}
