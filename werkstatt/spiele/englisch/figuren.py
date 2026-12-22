@@ -234,6 +234,35 @@ def _bank():
 def _orig(b, g): return lambda: Stoff(b, g)
 
 
+# ------------------------------------------------------------------ Die vier Kinder (Mia, Leo, Zoe, Sam), eines davon spielt man
+def _kind(b):   # T-Shirt und Jeans als Grundlage; der weisse Schein der Jeans verschwindet beim Umfärben
+    s = Stoff(b, 'c_' + b, .7); s.o = s.teil(1, 4, 5); s.arm = s.o & (np.abs(s.x) > s.P[..., 0][s.o].max() * .52); s.vo = s.z > .06
+    s.hoehe = (float(np.percentile(s.y[s.o], 1)), float(np.percentile(s.y[s.o], 99))); return s
+def _stern(s, x, y, r, farbe):
+    dx, dy = s.x - x, s.y - y; a = np.arctan2(dx, dy); k = np.cos(np.pi / 5) / np.cos((a % (2 * np.pi / 5)) - np.pi / 5); R = np.hypot(dx, dy)
+    q = np.abs(((a / (2 * np.pi / 5)) % 1) - .5) * 2; s.f(s.o & s.vo & (R < r * (.45 + .55 * q ** 1.25)), farbe)
+def _riemen(s, farbe): s.f(s.o & ~s.arm & (np.abs(np.abs(s.x) - .17) < .034) & (s.z > -.05) & (s.y > s.hoehe[0] + (s.hoehe[1] - s.hoehe[0]) * .42), farbe)   # Träger des Rucksacks
+def _h_mia():   # gestreiftes Shirt und Latzhose
+    s = _kind('mia'); u, o = s.hoehe; s.f(s.o, '#fbfaf6'); s.f(s.o & (((s.y / .105) % 1) < .48), '#1fa7a0'); L = '#e4663f'
+    s.f(s.teil(2), L); s.f(s.teil(3), '#f4f2ec'); m = u + (o - u) * .62; ax = np.abs(s.x)
+    s.f(s.o & ~s.arm & (s.y < u + (o - u) * .22), L); s.f(s.o & (ax < .17) & (s.y < m) & s.vo, L); s.f(s.o & (np.abs(ax - .15) < .032) & (s.y >= m - .02), L); s.f(s.o & (np.abs(ax - .15) < .032) & ~s.vo, L)
+    s.f(s.o & (ax < .085) & (np.abs(s.y - (m - .14)) < .05) & s.vo, '#c9522e')
+    for x in (-.15, .15): s.f(s.o & (np.hypot(s.x - x, s.y - m + .03) < .024) & s.vo, '#ffe08a')
+    return s
+def _h_leo():   # Rugby-Shirt mit Brustband, helle Hose
+    s = _kind('leo'); u, o = s.hoehe; b = u + (o - u) * .55; s.f(s.o, '#f08a24'); s.f(s.o & (np.abs(s.y - b) < .13) & ~s.arm, '#23365f'); s.f(s.o & (np.abs(np.abs(s.y - b) - .15) < .022) & ~s.arm, '#ffffff')
+    s.f(s.teil(5), '#ffffff'); _riemen(s, '#2f6e3c'); s.f(s.teil(2), '#cdb383'); s.f(s.teil(3), '#23365f'); return s
+def _h_zoe():   # violettes Shirt mit Goldstern, dunkle Hose
+    s = _kind('zoe'); u, o = s.hoehe; s.f(s.o, '#b06fd0'); s.f(s.o & (s.y < u + .07) & ~s.arm, '#f3c64a')
+    s.f(s.o & (np.abs(s.x * .8 + (s.y - u - (o - u) * .5) * .6 + .02) < .028) & ~s.arm, '#7a3f9c')   # Riemen der Umhängetasche
+    _stern(s, 0, u + (o - u) * .58, .17, '#f7cf54')
+    s.f(s.teil(2), '#3b3566'); s.f(s.teil(3), '#e86f9a'); return s
+def _h_sam():   # weisses Baseball-Shirt mit roten Ärmeln und Nummer 7
+    s = _kind('sam'); u, o = s.hoehe; s.f(s.o, '#f6f5f0'); s.f(s.arm, '#c0353c'); s.f(s.teil(5), '#c0353c'); y = u + (o - u) * .56
+    s.f(s.o & s.vo & (np.abs(s.x) < .1) & (np.abs(s.y - y - .14) < .03), '#c0353c'); s.f(s.o & s.vo & (np.abs(s.x - (s.y - y - .14) * .42 - .072) < .034) & (np.abs(s.y - y) < .165), '#c0353c')
+    _riemen(s, '#263d62'); s.f(s.teil(2), '#2f6b5e'); s.f(s.teil(3), '#33363d'); return s
+
+
 # Beruf: (Körper, Haut, Haarfarbe, Kleider)
 BERUFE = {
     'waitress': ('u2b', 'woman', 0x3a2216, _waitress), 'chef': ('u1b', 'man', 0x2b1c12, _chef), 'postman': ('u1b', 'dman', 0x17110d, _postman),
@@ -246,21 +275,25 @@ BERUFE = {
     'painter': ('anna', 'girl', 0x6a3018, _painter), 'musician': ('thief', 'aboy', 0x17110e, _musician), 'astronaut': ('u1a', 'boy', 0xb08a50, _astro),
     'butcher': ('u1b', 'boy', 0x7a3a1c, _butcher), 'librarian': ('woman', 'woman', 0x4a2c1a, _librarian), 'bank clerk': ('u2a', 'woman', 0xc89a52, _bank),
     # Leute, die spazieren
-    '_mia': ('mia', 'girl', 0x6b3a1e, _orig('mia', 'c_mia')), '_leo': ('leo', 'boy', 0xe0ae50, _orig('leo', 'c_leo')), '_zoe': ('zoe', 'dgirl', 0x2a1c16, _orig('zoe', 'c_zoe')),
-    '_sam': ('sam', 'aboy', 0x241a16, _orig('sam', 'c_sam')), '_anna': ('anna', 'woman', 0x8a5a2c, _orig('anna', 'c_anna')), '_frau': ('u2a', 'dgirl', 0x1c1310, _orig('u2a', 'c_ski2')),
+    '_mia': ('mia', 'woman', 0xd2a050, _orig('mia', 'c_mia')), '_leo': ('leo', 'aboy', 0x1d1512, _orig('leo', 'c_leo')), '_zoe': ('zoe', 'girl', 0x9a4a22, _orig('zoe', 'c_zoe')),
+    '_sam': ('sam', 'boy', 0x7a4c28, _orig('sam', 'c_sam')), '_anna': ('anna', 'woman', 0x8a5a2c, _orig('anna', 'c_anna')), '_frau': ('u2a', 'dgirl', 0x1c1310, _orig('u2a', 'c_ski2')),
     '_mann': ('man', 'man', 0x4a3020, _orig('man', 'c_man')), '_dame': ('woman', 'woman', 0x7a3a22, _orig('woman', 'c_woman')), '_opa': ('oldm', 'old', 0xb9b9b6, _orig('oldm', 'c_oldm')),
+    # Die vier Kinder zum Auswählen (gleiche Gesichter wie in «Emergency heroes», andere Kleider, Zoe mit langen Haaren)
+    'Mia': ('mia', 'girl', 0x6b3a1e, _h_mia), 'Leo': ('leo', 'boy', 0xe0ae50, _h_leo), 'Zoe': ('zoe', 'dgirl', 0x2a1c16, _h_zoe), 'Sam': ('sam', 'aboy', 0x241a16, _h_sam),
 }
 
 
 # Andere Frisur (Haare eines anderen Körpers), damit nicht alle Frauen gleich aussehen
-FRISUR = {'waitress': 'anna', 'pharmacist': 'anna', 'librarian': 'anna', 'police officer': 'anna', '_dame': 'anna'}
+FRISUR = {'waitress': 'anna', 'pharmacist': 'anna', 'librarian': 'anna', 'police officer': 'anna', '_dame': 'anna', 'Zoe': 'mia', 'Mia': 'u2a'}
+# Feinschliff der fremden Frisur: Grösse am Kopf, Breite der langen Haare unterhalb der Schultern
+HAARFORM = {'Mia': [1.09, 1], 'Zoe': [1.04, 1.55]}
 
 
 def daten():
     """Alles für das Spiel: {bin, hm, tex, look}"""
     hm, B = koerper(); b64 = lambda b: base64.b64encode(b).decode(); tex, look = {}, {}
     for n, (body, haut, haar, k) in BERUFE.items():
-        fr = FRISUR.get(n, body); look[n] = [body, haut, haar, fr]; tex['c_' + n] = b64(k().png())
+        fr = FRISUR.get(n, body); look[n] = [body, haut, haar, fr] + ([HAARFORM[n]] if n in HAARFORM else []); tex['c_' + n] = b64(k().png())
         for t in ('skin_' + haut, hm[fr]['hair']):
             if t not in tex:
                 with open(os.path.join(ORD, t + '.webp'), 'rb') as f: tex[t] = b64(f.read())

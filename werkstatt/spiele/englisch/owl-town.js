@@ -382,24 +382,26 @@ function emoSprite(emo, sz) {
 }
 // Porträt eines Berufs für die Aufgabenkarte: die Figur aus der Stadt kurz von nahem aufnehmen
 var PORT = {};
+function foto(r, hf) {
+  try {
+    var ren = WD.ren, alt = WD.cam, el = ren.domElement, S = Math.min(300, el.width, el.height), pr = ren.getPixelRatio(), k = r.g.scale.x, vis = hf.visible, m = r.mode, ry = r.g.rotation.y;
+    hf.visible = true; r.mode = r.ruhe || 'idle'; r.g.rotation.y = 0; for (var i = 0; i < 40; i++) animP(r, 1 + i * .03, .05); r.g.updateWorldMatrix(true, true);
+    var y = r.top * k, px = r.g.position.x, pz = r.g.position.z, kopf = r.sack ? .87 : .74, D = r.sack ? 2.7 : 4.6, p = hf.localToWorld(new T.Vector3(px, y * kopf, pz)), v = hf.localToWorld(new T.Vector3(px + D * .24, y * (kopf + .04), pz + D)), c = new T.PerspectiveCamera(34, 1, .3, 900); c.position.copy(v); c.lookAt(p);
+    ren.setViewport(0, 0, S / pr, S / pr); ren.setScissor(0, 0, S / pr, S / pr); ren.setScissorTest(true); ren.render(WD.scene, c);
+    var cv = document.createElement('canvas'); cv.width = cv.height = S; cv.getContext('2d').drawImage(el, 0, el.height - S, S, S, 0, 0, S, S);
+    ren.setScissorTest(false); ren.setViewport(0, 0, el.width / pr, el.height / pr); hf.visible = vis; r.mode = m; r.g.rotation.y = ry; ren.render(WD.scene, alt);
+    return '<img alt="" src="' + cv.toDataURL('image/jpeg', .9) + '">';
+  } catch (e) { return ''; }
+}
 function jobImg(job, cls) {
-  if (!PORT[job]) {
-    try {
-      var a = WD.workers.filter(function (w) { return w.job === job; })[0], r = a.r, ren = WD.ren, alt = WD.cam, el = ren.domElement, S = Math.min(300, el.width, el.height), pr = ren.getPixelRatio(), k = r.g.scale.x, vis = r.hf.visible, m = r.mode, ry = r.g.rotation.y;
-      r.hf.visible = true; r.mode = r.ruhe; r.g.rotation.y = 0; for (var i = 0; i < 40; i++) animP(r, 1 + i * .03, .05); r.g.updateWorldMatrix(true, true);
-      var y = r.top * k, p = r.hf.localToWorld(new T.Vector3(r.g.position.x, y * .74, r.g.position.z)), v = r.hf.localToWorld(new T.Vector3(r.g.position.x + 1.1, y * .8, r.g.position.z + 4.6)), c = new T.PerspectiveCamera(34, 1, .3, 900); c.position.copy(v); c.lookAt(p);
-      ren.setViewport(0, 0, S / pr, S / pr); ren.setScissor(0, 0, S / pr, S / pr); ren.setScissorTest(true); ren.render(WD.scene, c);
-      var cv = document.createElement('canvas'); cv.width = cv.height = S; cv.getContext('2d').drawImage(el, 0, el.height - S, S, S, 0, 0, S, S); PORT[job] = cv.toDataURL('image/jpeg', .9);
-      ren.setScissorTest(false); ren.setViewport(0, 0, el.width / pr, el.height / pr); r.hf.visible = vis; r.mode = m; r.g.rotation.y = ry; ren.render(WD.scene, alt);
-    } catch (e) { return ''; }
-  }
-  return '<img class="' + (cls || 'jb') + '" alt="" src="' + PORT[job] + '">';
+  if (!PORT[job]) { var a = WD.workers.filter(function (w) { return w.job === job; })[0]; PORT[job] = foto(a.r, a.r.hf); }
+  return PORT[job].replace('<img', '<img class="' + (cls || 'jb') + '"');
 }
 
 function resize() {
   if (!WD) return; var r = WD.el.getBoundingClientRect(); if (!r.width || !r.height) return;
   WD.ren.setSize(r.width, r.height, false); WD.ren.domElement.style.width = '100%'; WD.ren.domElement.style.height = '100%';
-  WD.cam.aspect = r.width / r.height; WD.cam.updateProjectionMatrix();
+  WD.cam.aspect = r.width / r.height; sichtFrei(); WD.cam.updateProjectionMatrix();
 }
 
 // ---------------------------------------------------------------------- Kleiner Stadtplan
@@ -432,8 +434,8 @@ function drawMini() {
   g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -6); g.lineTo(-3, 0); g.lineTo(-6, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
 
-// ---------------------------------------------------------------------- Bewegung der Eule
-var SPEED = 17, OW = { node: null, hd: 0, mv: null, tr: null, trace: [], held: false, q: null, lock: true, bump: 0, onArrive: null, onBump: null };
+// ---------------------------------------------------------------------- Bewegung der Spielfigur (das gewählte Kind)
+var SPEED = 15, OW = { node: null, hd: 0, mv: null, tr: null, trace: [], held: false, q: null, lock: true, bump: 0, onArrive: null, onBump: null };
 function owlReset(id, hd) {
   OW.node = id; OW.hd = hd; OW.mv = OW.tr = OW.q = null; OW.trace = [id]; OW.lock = false; OW.bump = 0;
   var n = NODES[id]; WD.owl.position.set(n.x, 0, n.z); WD.owl.rotation.y = Math.PI / 2 - hd; CAM.snap = true;
@@ -450,7 +452,7 @@ function owlCmd(c) {
   }
 }
 function owlStep(dt) {
-  var o = WD.owl;
+  var o = WD.owl; HELD.mode = OW.mv ? 'run' : OW.tr ? 'walk' : 'idle';
   if (OW.tr) {
     OW.tr.t = Math.min(1, OW.tr.t + dt * 4.5); var k = OW.tr.t, ease = k * k * (3 - 2 * k);
     OW.hd = OW.tr.a + (OW.tr.b - OW.tr.a) * ease;
@@ -458,9 +460,8 @@ function owlStep(dt) {
   } else if (OW.mv) {
     var e = OW.mv.e; OW.mv.t = Math.min(1, OW.mv.t + dt * SPEED / e.len);
     var p = epos(e, OW.mv.t); o.position.x = p.x; o.position.z = p.z; OW.hd = p.h;
-    o.userData.body.rotation.z = Math.sin(performance.now() / 90) * .12; o.userData.body.position.y = Math.abs(Math.sin(performance.now() / 90)) * .15;
     if (OW.mv.t >= 1) {
-      OW.node = e.b; OW.hd = e.h1; OW.mv = null; OW.trace.push(OW.node); o.userData.body.rotation.z = 0; o.userData.body.position.y = 0;
+      OW.node = e.b; OW.hd = e.h1; OW.mv = null; OW.trace.push(OW.node); o.userData.body.position.y = 0;
       var n = NODES[OW.node];
       if (OW.onArrive) OW.onArrive(OW.node);
       if (OW.q) next();
@@ -479,16 +480,17 @@ function camStep(dt) {
   if (CAM.mode === 'view' && CAM.view) { tp = CAM.view.pos; tl = CAM.view.look; }
   else if (CAM.mode === 'top') { var T = CAM.top; tp = new THREE.Vector3(T.x, T.h, T.z + T.h * .35); tl = new THREE.Vector3(T.x, 0, T.z); }
   else {
-    // Abstand hinter der Eule: kürzer, wenn ein Haus im Weg ist; weich angepasst, damit nichts springt
+    // Abstand hinter dem Kind: kürzer, wenn ein Haus im Weg ist; weich angepasst, damit nichts springt
     var dist = 13, H0 = 6.2 + CAM.tilt;
     for (; dist > 3; dist -= .25) { var ok = true; for (var q = .2; q <= 1.001 && ok; q += .2) { var px = o.x - fx * dist * q, pz = o.z - fz * dist * q, py = 1.5 + (H0 - 1.5) * q;
       ok = !WD.boxes.some(function (b) { return px > b.x0 - 1.2 && px < b.x1 + 1.2 && pz > b.z0 - 1.2 && pz < b.z1 + 1.2 && py < b.h + 2; }); } if (ok) break; }
     if (CAM.d == null || CAM.snap) CAM.d = dist;
     if (dist < CAM.d) CAM.d = dist; else CAM.d += (dist - CAM.d) * Math.min(1, dt * 3);
     dist = CAM.d;
-    var H = H0 + Math.max(0, 8 - dist) * .7, ahead = dist < 8 ? 5 + (dist - 3) * .75 : 9;
+    var H = H0 + Math.max(0, 8 - dist) * .7, ahead = dist < 8 ? 3.5 + (dist - 3) * .7 : 7;
     tp = new THREE.Vector3(o.x - fx * dist, H, o.z - fz * dist); tl = new THREE.Vector3(o.x + fx * ahead, dist < 8 ? 2 : 2.3, o.z + fz * ahead);
   }
+  if (CAM.war !== CAM.mode) { CAM.war = CAM.mode; sichtFrei(); }
   if (CAM.snap || !CAM.pos) { CAM.pos = tp.clone(); CAM.look = tl.clone(); CAM.snap = false; }
   var k = CAM.mode === 'follow' && (CAM.drag || CAM.d < 12.9) ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * (CAM.mode === 'follow' ? 5 : 2.2));
   CAM.pos.lerp(tp, k); CAM.look.lerp(tl, k); c.position.copy(CAM.pos); c.lookAt(CAM.look);
@@ -500,8 +502,8 @@ function loop() {
   var ro = WD.clock.getDelta(), dt = Math.min(.05, ro); tuneQ(ro * 1000);
   owlStep(dt); camStep(dt);
   var t = performance.now() / 1000;
-  weltStep(dt, t);
-  var showP = LABELS === 'immer' || CAM.mode !== 'follow';
+  weltStep(dt, t); kinderStep(dt, t); hubStep(dt, t);
+  var showP = LABELS !== 'nie' && (LABELS === 'immer' || CAM.mode !== 'follow');
   var op = WD.owl.position, far = CAM.mode === 'follow' ? 75 : 1e9;
   workerLabels(placeLabels(showP, op, far));
   WD.hl.forEach(function (m) { m.position.y = m.userData.y0 + Math.sin(t * 3) * .5; if (m.userData.spin) m.rotation.y = t * 2; });
@@ -616,14 +618,14 @@ function dragSetup(el) {
   el.addEventListener('pointerdown', function (e) { if (CAM.mode === 'follow') CAM.drag = true; pts[e.pointerId] = { x: e.clientX, y: e.clientY }; try { el.setPointerCapture(e.pointerId); } catch (x) {} pinch = 0; });
   el.addEventListener('pointermove', function (e) {
     var p0 = pts[e.pointerId]; if (!p0) return;
-    if (CAM.mode === 'follow') { if (n() === 1) { CAM.yaw -= (e.clientX - p0.x) * .007; CAM.tilt = Math.max(-5, Math.min(22, CAM.tilt + (e.clientY - p0.y) * .05)); } p0.x = e.clientX; p0.y = e.clientY; return; }
+    if (CAM.mode === 'view' && CAM.fest) return; if (CAM.mode === 'follow') { if (n() === 1) { CAM.yaw -= (e.clientX - p0.x) * .007; CAM.tilt = Math.max(-5, Math.min(22, CAM.tilt + (e.clientY - p0.y) * .05)); } p0.x = e.clientX; p0.y = e.clientY; return; }
     if (n() === 1) { panBy(e.clientX - p0.x, e.clientY - p0.y); CAM.snap = true; }
     p0.x = e.clientX; p0.y = e.clientY;
     if (n() === 2) { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) zoomBy(pinch / d); pinch = d; CAM.snap = true; }
   });
   function up(e) { delete pts[e.pointerId]; pinch = 0; if (!n()) CAM.drag = false; }
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('wheel', function (e) { if (CAM.mode === 'follow') return; e.preventDefault(); zoomBy(e.deltaY > 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+  el.addEventListener('wheel', function (e) { if (CAM.mode === 'follow' || CAM.fest) return; e.preventDefault(); zoomBy(e.deltaY > 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 }
 function viewFit(lists) {
   var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -710,7 +712,7 @@ function askMark(cb) {
   var n = NODES[OW.node];
   if (OW.mv || OW.tr) return;
   if (n.t !== 'S' || !n.lots.length) { toast('Stell dich vor ein Gebäude, nicht auf eine Kreuzung.'); bad(); return; }
-  // Steht die Eule mit dem Gesicht zu einem Gebäude? Dann ist es dieses.
+  // Steht das Kind mit dem Gesicht zu einem Gebäude? Dann ist es dieses.
   var facing = n.lots.filter(function (L) { return Math.abs(angd(Math.atan2(L.z - n.z, L.x - n.x), OW.hd)) < .8; });
   if (facing.length === 1 || n.lots.length === 1) { cb(facing[0] || n.lots[0]); return; }
   var hd = OW.hd;
@@ -727,19 +729,21 @@ function askMark(cb) {
 if (window.parent !== window) document.documentElement.classList.add('im-portal');
 var GAME = { run: 0 };
 G.play = function (lv, api, li) {
-  var run = ++GAME.run;
+  var run = ++GAME.run; HELD.da = true; HUB.an = false; HUB.sel = li >= 0 ? li : G.levels.length;
   if (li >= 0) sternFortschritt(api, li);
-  api.msg('<span class="em">🦉</span> Die Stadt wird gebaut …');
+  var go = function () { if (run !== GAME.run) return; if (!WD) buildWorld(); play(lv, api, li, run); };
+  if (WD) { go(); return; }
+  api.msg('Die Stadt wird gebaut …');
   loadThree(function (err) {
     if (run !== GAME.run) return;
-    if (err) { api.msg('<span class="em">📡</span> Die 3D-Stadt braucht Internet. Bitte Seite neu laden.'); return; }
+    if (err) { api.msg('Die 3D-Stadt braucht Internet. Bitte Seite neu laden.'); return; }
     try { document.fonts && document.fonts.load('40px "Patrick Hand"'); } catch (e) {}
-    var go = function () { if (run !== GAME.run) return; if (!WD) buildWorld(); play(lv, api, li, run); };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 30); }); else go();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 30); }); else setTimeout(go, 30);
   });
 };
 function play(lv, api, li, run) {
-  clearMarks(); CAM.mode = 'follow'; CAM.view = null;
+  clearMarks(); CAM.mode = 'follow'; CAM.view = null; CAM.fest = false; WD.pins.visible = false; WD.tipp = WD.nachGroesse = null; WD.frei = function () { return CAM.mode === 'follow' ? [0, hoch() ? 170 : 130] : [0, 0]; }; // Kind etwas höher als die Knöpfe unten
+  WD.nah = 0; HELD.feier = false; kinderStellen(true); api.msg('');
   MODE_LABELS = lv.typ !== 'job'; WD.workers.forEach(function (w) { w.lb.visible = MODE_LABELS; });
   LABELS = lv.typ === 'weg' ? 'karte' : 'immer';
   var U = ui(api, lv), N = G.n, k = 0, task = null, used = {};
@@ -784,11 +788,10 @@ function play(lv, api, li, run) {
     nearInfo(OW.node);
     showTask();
     var sl0 = task.typ === 'weg' ? task.r.start : task.start;
-    setTimeout(function () { if (alive()) toast('🦉 Du stehst vor «' + h(lotArt(sl0)) + '»,<br>mit dem Rücken zum Gebäude.', 3200); }, 600);
-    api.msg('<small>Aufgabe ' + (k + 1) + ' von ' + N + '</small>');
+    setTimeout(function () { if (alive()) toast('Du stehst vor «' + h(lotArt(sl0)) + '»,<br>mit dem Rücken zum Gebäude.', 3200); }, 600);
   }
   function showTask() {
-    var o = '';
+    var o = '', nr = '<small>' + (k + 1) + ' of ' + N + '</small>';
     if (task.typ === 'weg') {
       var st = task.r.steps, hide = lv.listen && !task.show;
       o = '<div class="hd">🧭 Route ' + (k + 1) + ' <small>of ' + N + '</small></div>';
@@ -798,10 +801,10 @@ function play(lv, api, li, run) {
       o += '<p class="de">Lauf mit den Pfeiltasten. Am Ziel: <b>📍</b> drücken (oder Leertaste).</p>';
     } else if (task.typ === 'job') {
       var J = task.job;
-      o = jobImg(J[0], 'jb') + '<div class="hd">' + J[1] + ' Where does the <b>' + h(J[0]) + '</b> work?</div><p class="de">Finde den Ort, wo «' + h(J[0]) + '» arbeitet, und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button></div>';
+      o = jobImg(J[0], 'jb') + '<div class="hd">' + J[1] + ' Where does the <b>' + h(J[0]) + '</b> work? ' + nr + '</div><p class="de">Finde den Ort, wo «' + h(J[0]) + '» arbeitet, und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button></div>';
     } else {
       var P = PLACES[task.place];
-      o = '<div class="hd">' + P.emo + ' Walk to the <b>' + h(P.en) + '</b>.</div><p class="de">Lies die Schilder. Lauf zum Ort und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button><button class="go alt" data-x="tipp">💡 Tipp</button></div>';
+      o = '<div class="hd">' + P.emo + ' Walk to the <b>' + h(P.en) + '</b>. ' + nr + '</div><p class="de">Lies die Schilder. Lauf zum Ort und markiere ihn mit 📍.</p><div class="row"><button class="go sun" data-x="say">🔊 Anhören</button><button class="go alt" data-x="tipp">💡 Tipp</button></div>';
     }
     U.card.innerHTML = o;
     U.card.onclick = function (e) {
@@ -838,7 +841,7 @@ function play(lv, api, li, run) {
     var ok, rv = { kid: OW.trace.slice() };
     if (task.typ === 'weg') { ok = L === task.r.target; rv.sol = task.r.nodes; rv.T = task.r.target; }
     else { ok = L.place === task.place; var T = LOTS.filter(function (x) { return x.place === task.place; })[0]; rv.T = T; var to = {}; to[T.stop] = 1; rv.sol = shortest(task.start.stop, to); }
-    task.ok = ok; if (ok) good(); else bad();
+    task.ok = ok; if (ok) { good(); HELD.joy = performance.now() + 2500; } else bad();
     review(L, ok, rv);
   }
   function review(L, ok, rv) {
@@ -913,30 +916,11 @@ function explain(r, kid, L) {
 }
 function hdOf(a, b, end) { var e = EMAP[a + '>' + b]; if (!e) { var A = NODES[a], B = NODES[b]; return Math.atan2(B.z - A.z, B.x - A.x); } return end ? e.h1 : e.h0; }
 
-// Knopf «Frei spazieren» im Stufen-Menü
-// ---------- Stufen-Menü als Pfad (wie der Kleiderschrank): Free walk oben, 1+2 nebeneinander, dann abwechselnd
+// Start, Figurenwahl und Stufen-Auswahl in der Stadt: start.js
 var STERN = 'M12 2.2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6L2.5 9.1l6.6-.8z';
 function sternBild(p, cls) {
   return '<svg class="' + (cls || 'stern') + '" viewBox="0 0 24 24" aria-hidden="true"><path class="leer" d="' + STERN + '"/><path class="voll" d="' + STERN + '" style="clip-path:inset(' + Math.round((1 - p) * 100) + '% 0 0 0)"/></svg>';
 }
-G.menu = function () {
-  var reihen = [[0, 1], [2], [3], [4], [5]], rechts = [null, true, false, true, false];
-  function karte(i) {
-    var lv = G.levels[i], s = KN.sterne('Stufe ' + (i + 1)), mx = +AW.max || 3, have = Math.min(s.have, mx);
-    return '<button class="pf-karte" data-lv="' + i + '" style="background:linear-gradient(180deg,#fff 0%,' + LV_COL[i] + ' 100%)"><span class="pf-tx"><b>' + h(lv.name) + '</b><span>' + h(lv.info) + '</span></span>' +
-      stars(have, mx) + '</button>';
-  }
-  var o = '<div class="top pf-top"><span style="flex:1"></span>' + sndBtn() + '</div><div class="kopf"><span class="ring">' + G.icon + '</span><h1>' + h(G.title) + '</h1><p>' + G.intro + '</p><div class="deko">✦ ✧ ✦</div></div>' +
-    '<div class="pfad"><div class="pf-wahl">Wähle eine Stufe</div>' +
-    '<div class="pf-reihe frei"><button class="pf-karte" data-frei><span class="pf-ic">🚶</span><span class="pf-tx"><b>Free walk</b><span>Frei durch die Stadt spazieren und Wörter hören</span></span></button></div>';
-  reihen.forEach(function (r, ri) {
-    if (r.length === 2) o += '<div class="pf-reihe"><div class="pf-l">' + karte(r[0]) + '</div><div class="pf-n zwei"><i>' + (r[0] + 1) + '</i><i>' + (r[1] + 1) + '</i></div><div class="pf-r">' + karte(r[1]) + '</div></div>';
-    else o += '<div class="pf-reihe"><div class="pf-l">' + (rechts[ri] ? '' : karte(r[0])) + '</div><div class="pf-n"><i>' + (r[0] + 1) + '</i></div><div class="pf-r">' + (rechts[ri] ? karte(r[0]) : '') + '</div></div>';
-  });
-  app.innerHTML = o + '<div class="pf-reihe"><div></div><div class="pf-n pokal">🏆</div><div></div></div></div>';
-  Array.prototype.forEach.call(app.querySelectorAll('[data-lv]'), function (b) { b.onclick = function () { tone(520, 0.08); start(+b.dataset.lv); }; });
-  app.querySelector('[data-frei]').onclick = function () { tone(520, .08); freeWalk(); };
-};
 // ---------- Stern in der Aufgabe: füllt sich mit jeder richtigen Aufgabe, 10 richtige = 1 Stern (wie der Kleiderschrank)
 function sternFortschritt(api, li) {
   var k = 'Stufe ' + (li + 1), per = +AW.per || 10, max = +AW.max || 3;
@@ -965,7 +949,7 @@ function sternFortschritt(api, li) {
 }
 function freeWalk() {
   stopAll(); RUN++; CUR = -1; KN.level(null);
-  app.innerHTML = '<div class="top"><button class="pill" data-back>← Stufen</button><span class="t">Free walk</span>' + sndBtn() + '</div><div class="msg" id="msg"></div><div class="stage" id="stage"></div>';
+  app.innerHTML = '<div class="top"><button class="pill" data-back>← Town</button><span class="t">Free walk</span>' + sndBtn() + '</div><div class="msg" id="msg"></div><div class="stage" id="stage"></div>';
   app.querySelector('[data-back]').onclick = menu;
   var stage = document.getElementById('stage'), msgEl = document.getElementById('msg');
   G.play({ typ: 'frei' }, { stage: stage, msg: function (t) { msgEl.innerHTML = t; }, later: function (fn, ms) { setTimeout(fn, ms); }, answer: function () { return true; } }, -1);
