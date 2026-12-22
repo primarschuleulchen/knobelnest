@@ -193,9 +193,9 @@ function bodyGeo(n) {
 var pm = function (k, o) { return pmat[k] = pmat[k] || new T.MeshStandardMaterial(o); };
 function lookMats(l) { var q = LEUTE.look[l], b = q[0], s = q[1], h = q[2], ha = LEUTE.hm[q[3]].hair; return [pm('s' + s, { map: pt('skin_' + s), roughness: .62, envMapIntensity: .75 }), pm('c' + l, { map: pt('c_' + l), roughness: .86 }), pm('h' + ha + h, { map: pt(ha), color: lin(h), roughness: .58, alphaTest: .33, side: T.DoubleSide, envMapIntensity: .8 })]; }
 // Haare eines anderen Körpers auf den Kopf anpassen
-function haare(b, von) {
-  if (von === b) return bodyGeo(b)[2]; var k = 'haar' + b + von; if (pgeo[k]) return pgeo[k]; var g = bodyGeo(von)[2].clone(), p = g.attributes.position, A = LEUTE.hm[von].hb, Z = LEUTE.hm[b].hb, m = function (i, v) { return Z[0][i] + (v - A[0][i]) * (Z[1][i] - Z[0][i]) / (A[1][i] - A[0][i]); };
-  for (var i = 0; i < p.count; i++) p.setXYZ(i, m(0, p.getX(i)), m(1, p.getY(i)), m(2, p.getZ(i))); return pgeo[k] = g;
+function haare(b, von, form) {
+  if (von === b) return bodyGeo(b)[2]; form = form || [1, 1]; var k = 'haar' + b + von + form; if (pgeo[k]) return pgeo[k]; var g = bodyGeo(von)[2].clone(), p = g.attributes.position, A = LEUTE.hm[von].hb, Z = LEUTE.hm[b].hb, m = function (i, v) { var c = (Z[0][i] + Z[1][i]) / 2; return c + (Z[0][i] + (v - A[0][i]) * (Z[1][i] - Z[0][i]) / (A[1][i] - A[0][i]) - c) * form[0]; };
+  for (var i = 0; i < p.count; i++) { var hy = m(1, p.getY(i)), u = Math.max(0, Math.min(1, (Z[0][1] - hy) / .22)); p.setXYZ(i, m(0, p.getX(i)) * (1 + (form[1] - 1) * u), hy, m(2, p.getZ(i))); } return pgeo[k] = g;
 }
 var BPAR = [-1, 0, 1, 2, 3, 2, 2, 5, 6, 7, 8, 9, 10, 0, 0, 13, 14, 15, 16, 11, 12], DOWN, q0, e0, v1, m1;
 function kitInit() { T = THREE; DOWN = V3(0, -1, 0); q0 = new T.Quaternion(); e0 = new T.Euler(); v1 = V3(0, 0, 0); m1 = new T.Matrix4(); }
@@ -206,7 +206,7 @@ function person(p, x, z, o) {
   var back = grp(B[2], -J[2].x, -J[2].y, -J[2].z), huefte = grp(B[0], -J[0].x, -J[0].y, -J[0].z);
   var arm = function (i) { var u = J[7 + i], f = J[9 + i], h = J[11 + i], q = new T.Object3D(), e = new T.Object3D(), d1 = f.clone().sub(u), d2 = h.clone().sub(f); q.position.copy(u); q.e = e; q.la = d1.length(); q.lb = d2.length(); q.cu = new T.Quaternion().setFromUnitVectors(d1.normalize(), DOWN); q.cf = new T.Quaternion().setFromUnitVectors(d2.normalize(), DOWN); q.cui = q.cu.clone().invert(); q.ax = V3(D.ax[i][0], D.ax[i][1], D.ax[i][2]).normalize(); return q; };
   var r = { g: g, b: b, B: B, J: J, hat: hat, back: back, huefte: huefte, top: hi.y, ear: V3(hw, c.y - (hi.y - lo.y) * .06, c.z - .02), A: [arm(0), arm(1)], ph: Math.random() * 6, mode: o.mode || 'idle', mesh: [], spl: Math.atan2(J[18].x - J[14].x, J[14].y - J[18].y) * .75, la: J[13].distanceTo(J[15]), lb: J[15].distanceTo(J[17]), t0: Math.random() * 4 };
-  var mats = lookMats(l); bodyGeo(LEUTE.look[l][0]).forEach(function (q, k) { if (k === 2) q = haare(LEUTE.look[l][0], LEUTE.look[l][3]); var m = new T.SkinnedMesh(q, mats[k]); m.castShadow = k < 2; m.receiveShadow = true; m.frustumCulled = false; m.bind(sk, new T.Matrix4()); b.add(m); r.mesh.push(m); });
+  var mats = lookMats(l); bodyGeo(LEUTE.look[l][0]).forEach(function (q, k) { if (k === 2) q = haare(LEUTE.look[l][0], LEUTE.look[l][3], LEUTE.look[l][4]); var m = new T.SkinnedMesh(q, mats[k]); m.castShadow = k < 2; m.receiveShadow = true; m.frustumCulled = false; m.bind(sk, new T.Matrix4()); b.add(m); r.mesh.push(m); });
   people.push(r); return r;
 }
 // Hand an einen Punkt führen; T0 im Raum der Figur, die Neigung des Oberkörpers wird herausgerechnet
@@ -230,6 +230,8 @@ function animP(r, t, dt) {
  else if(m==='hips'){IK=[HIP(-1),HIP(1)];gr=[.7,.7];hx=-.04}
  else if(m==='talk'){a=[-.35-gs(0,1.9)*.35,-.25-gs(2,1.5)*.3];e=[-1.15-gs(1,2.3)*.4,-1-gs(3,1.7)*.5];z=[-.22,.22];gr=[.3,.3];hx=Math.sin(w*2.1)*.05;hy*=.5}
  else if(m==='walk'){const q=w*3.3,S0=Math.sin(q),C=Math.cos(q);l=[-S0*.42-.06,S0*.42-.06];k=[.1+.75*Math.max(0,C),.1+.75*Math.max(0,-C)];f=[-.05+.2*Math.max(0,-S0),-.05+.2*Math.max(0,S0)];a=[S0*.36,-S0*.36];e=[-.35-.15*Math.max(0,-S0),-.35-.15*Math.max(0,S0)];tw=S0*.07;lean=.04;sr=0;hy*=.4}
+ else if(m==='run'){const q=w*5.6,S0=Math.sin(q),C=Math.cos(q);a=[S0*.8,-S0*.8];l=[-S0*.75-.12,S0*.75-.12];k=[.25+1.1*Math.max(0,C),.25+1.1*Math.max(0,-C)];e=[-1.45,-1.45];f=[.15,.15];gr=[1,1];jump=Math.abs(C)*.07;lean=.15;tw=S0*.12;hy=0;hx=-.1;sr=0}
+ else if(m==='joy'){const q=Math.max(0,Math.sin(w*4.6)),v=Math.max(0,-Math.sin(w*4.6));z=[-2.4,2.4];e=[-.4,-.4];jump=q*.3;l=[-v*.35,-v*.35];k=[v*.75,v*.75];f=[-v*.4+q*.4,-v*.4+q*.4];gr=[1.3,1.3];hy=0;hx=-.12;sr=0}
  else if(m==='point'){a[1-free]=-1.42+Math.sin(w*2.2)*.05;z[1-free]=(free?-1:1)*-.1;e[1-free]=-.12;gr[1-free]=.12;IK=[null,null];IK[free]=HIP(free?1:-1);tw=(free?1:-1)*.12;hy=Math.sin(w*.9)>.55?(fl?.7:-.7):0;lean=.05}
  else if(m==='clap'){const u=.06+.13*Math.abs(Math.sin(w*5.4));IK=[-1,1].map(i=>[V3(i*u,r.J[2].y+.32,.62),V3(i,-.7,-.1)]);gr=[.1,.1];hx=-.05;hy*=.5}
  else if(m==='halt'){IK=r.halt;gr=r.griff||[.9,.9];hx=.03;for(const i of[0,1])if(!IK[i]){a[i]=.05;e[i]=-.3}}
@@ -244,6 +246,6 @@ function animP(r, t, dt) {
   v1.copy(DOWN).applyQuaternion(q.quaternion);const up=Math.max(0,v1.y+.25)*.34;B[5+i].quaternion.setFromEuler(e0.set(0,0,n*up));B[7+i].quaternion.copy(q0.copy(B[5+i].quaternion).invert()).multiply(q.quaternion).multiply(q.cu);
   B[9+i].quaternion.copy(q.cui).multiply(q.e.quaternion).multiply(q.cf);B[19+i].quaternion.setFromAxisAngle(q.ax,-n*c['g'+i]);
   B[13+i].rotation.x=c['l'+i];B[13+i].rotation.z=-n*r.spl+n*c['b'+i];B[13+i].rotation.y=n*c['o'+i];B[17+i].rotation.z=n*r.spl;B[15+i].rotation.x=c['k'+i];B[17+i].rotation.x=c['f'+i]-(m==='run'?0:Math.min(0,c['l'+i]+c['k'+i])*.6)}
- const bl=(w+r.t0)%4.1,eye=DN?(Math.sin(w*.5)>.2?1:0):bl<.16?Math.sin(bl/.16*3.1416):0,sm='wave hi clap gruss'.includes(m)?1:.35,sd=0;r.sm=(r.sm??sm)+(sm-(r.sm??sm))*.08;r.sd=(r.sd??sd)+(sd-(r.sd??sd))*.08;
+ const bl=(w+r.t0)%4.1,eye=DN?(Math.sin(w*.5)>.2?1:0):bl<.16?Math.sin(bl/.16*3.1416):0,sm='wave hi clap gruss joy'.includes(m)?1:.35,sd=0;r.sm=(r.sm??sm)+(sm-(r.sm??sm))*.08;r.sd=(r.sd??sd)+(sd-(r.sd??sd))*.08;
  r.mesh.forEach(q=>{const f=q.morphTargetInfluences;if(f&&f.length){f[0]=r.sm*.1058;f[1]=r.sd*.1058;f[2]=eye*.1058}})}
 

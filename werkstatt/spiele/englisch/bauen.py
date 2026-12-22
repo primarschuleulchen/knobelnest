@@ -8,7 +8,7 @@
 # Wie die Knobelspiele: In der Tabelle «games» steht nur ein Verweis (<meta name="knobelnest-url" content="englisch/…">).
 # Verbesserungen kommen also über GitHub (dann EN_VER in app.js erhöhen), ohne neues Hochladen.
 # Rahmen (Stufen-Menü, Sterne, Ton, Meldungen an das Portal) und Stil kommen aus werkstatt/spiele/gedaechtnis/bauen.py.
-# Das eigentliche Spiel steht in owl-town.js und owl-town.css, die 3D-Welt in baukasten.js, gebaeude.js und stadt.js (gleicher Ordner).
+# Das eigentliche Spiel steht in owl-town.js und owl-town.css, Start und Auswahl in start.js, die 3D-Welt in baukasten.js, gebaeude.js und stadt.js (gleicher Ordner).
 import base64, importlib.util, json, os, sys
 sys.dont_write_bytecode = True
 
@@ -36,6 +36,12 @@ FRAME = rep(FRAME, "var LV_COL = ['#e9f1e3', '#dcf0fd', '#fbf3dc', '#fcefed', '#
 FRAME = rep(FRAME, "function stopAll() { TM.forEach(clearTimeout); TM = []; }", "function stopAll() { TM.forEach(clearTimeout); TM = []; if (typeof stopSay === 'function') stopSay(); }")  # Vorlesen stoppen bei Stufen, Ende, Zurück
 # Eigenes Stufen-Menü als Pfad (G.menu, wie der Kleiderschrank)
 FRAME = rep(FRAME, "function menu() {\n  stopAll(); RUN++; CUR = -1; KN.level(null);", "function menu() {\n  stopAll(); RUN++; CUR = -1; KN.level(null);\n  if (G.menu) { G.menu(); return; }")
+# Neue Sterne vom Portal: nur die Anzeige nachführen (G.stand), Schluss-Seite mit der Stadt dahinter (G.nachEnde), «← Town» statt «← Stufen»
+FRAME = rep(FRAME, "if (booted && CUR < 0) menu();", "if (booted && CUR < 0) G.stand();")
+FRAME = rep(FRAME, "function () { if (CUR < 0) menu(); }", "function () { if (CUR < 0) G.stand(); }")
+FRAME = rep(FRAME, "app.querySelector('[data-again]').onclick", "if (G.nachEnde) G.nachEnde(i, q);\n  app.querySelector('[data-again]').onclick")
+FRAME = rep(FRAME, ">← Stufen</button>", ">← Town</button>")
+FRAME = rep(FRAME, "data-menu>Stufen</button>", "data-menu>← Town</button>")
 
 def logo(name):
     # Logo des Spiels (rund, durchsichtige Ecken, eigener Goldrand) direkt eingebettet, damit es auch als Artefakt läuft
@@ -47,7 +53,7 @@ SPIELE = [dict(
     id='owl-town', titel='Owl Town', icon=logo('owl-town'), fach='Englisch', thema='Town, jobs & directions', stufe='4.–6. Klasse', sort=1, n=10,
     sterne={'modus': 'sammeln', 'pro': 10, 'max': 3, 'proLevel': True, 'proTag': False},  # je 10 richtige Aufgaben 1 Stern, pro Stufe bis 3
     kurz='3D-Stadt: Gebäude und Berufe finden, Wegbeschreibungen laufen.',
-    intro='Lauf mit der Eule durch die Stadt! Mit den Pfeiltasten ⬆ ⬅ ➡ ⬇ gehst und drehst du dich. Am Ziel drückst du 📍.',
+    intro='',
     levels=[
         dict(name='Places', info='Finde die Orte: bakery, church, library …', typ='ort'),
         dict(name='Jobs', info='Wo arbeitet the vet, the baker, the pilot …?', typ='job'),
@@ -76,7 +82,7 @@ def game_html(s):
             f'<meta name="knobelnest-sterne" content="{meta}">\n'
             '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>\n'
             f'<title>{s["titel"]}</title>\n<style>{GD.CSS.replace("__SCHRIFT__", GD.schrift())}{lies(s["id"] + ".css")}</style>\n</head>\n<body>\n<div id="app"></div>\n'
-            f'<script>\nvar G = {json.dumps(g, ensure_ascii=False)};\nvar LEUTE = {json.dumps(figuren(), ensure_ascii=False)};\n{lies("baukasten.js")}\n{lies("gebaeude.js")}\n{lies("stadt.js")}\n{lies(s["id"] + ".js")}\n{FRAME}\n</script>\n</body>\n</html>\n')
+            f'<script>\nvar G = {json.dumps(g, ensure_ascii=False)};\nvar LEUTE = {json.dumps(figuren(), ensure_ascii=False)};\n{lies("baukasten.js")}\n{lies("gebaeude.js")}\n{lies("stadt.js")}\n{lies(s["id"] + ".js")}\n{lies("start.js")}\n{FRAME}\n</script>\n</body>\n</html>\n')
 
 
 def stub_html(s):

@@ -251,9 +251,9 @@ function buildWorld() {
     var ps = [[a[1], a[2]], [a[1] + 1, a[2]], [a[1] + 1, a[2] + 1], [a[1], a[2] + 1]].map(function (b) { return { x: GX[b[0]], z: GZ[b[1]] }; }), fw = fahrweg(ps, 5.35, 1.6, n % 2), r = person(sc, 0, 0, { m: a[0], mode: 'walk' }); if (fw.per > 0) { w.geher.push(Object.assign(fw, { r: r, v: 1.9 + (n % 3) * .15 })); fw = w.geher[w.geher.length - 1]; fw.s = (n * 41) % fw.per; }
   });
   // Tauben auf dem Platz
-  w.owl = owlMesh(); sc.add(w.owl); w.owl.userData.body.userData.dyn = true; bake(w.owl.userData.body); 
+  kinderBauen(w); // Spielfigur, die vier Kinder und die Würfel der Auswahl (start.js)
   w.marks = grp(sc); w.paths = grp(sc); w.clock = new T.Clock(); w.el = document.createElement('div'); w.el.className = 'ow'; w.el.appendChild(ren.domElement);
-  w.ro = new ResizeObserver(function () { resize(); }); w.ro.observe(w.el); dragSetup(ren.domElement); buildMini(); gc = {};
+  w.ro = new ResizeObserver(function () { resize(); if (w.nachGroesse) w.nachGroesse(); }); w.ro.observe(w.el); dragSetup(ren.domElement); buildMini(); gc = {};
 }
 // Geschlossener Weg um einen Block mit runden Ecken; off = Abstand nach innen (rechts), r = Kurvenradius
 function fahrweg(ps, off, r, gegen) {
@@ -274,7 +274,7 @@ function weltStep(dt, t) {
   w.bew.forEach(function (b) { b.g.position.y = b.y + Math.sin(t * 1.3 + b.ph) * .06; b.g.rotation.z = Math.sin(t * 1.1 + b.ph) * .03; });
   var zu = w.zug.userData; zu.t = (zu.t == null ? 20 : zu.t + dt) % 60; var zt = zu.t; w.zug.position.x = zt < 18 ? 66 - Math.pow(18 - zt, 2) * 1.35 : zt < 34 ? 66 : 66 + Math.pow(zt - 34, 2) * 1.1; w.zug.visible = w.zug.position.x < 620;
   // Menschen: nur in der Nähe zeigen und bewegen
-  var nah = folg ? 85 : ch < 90 ? 1e4 : 0;
+  var nah = folg ? 85 : w.nah ? w.nah : ch < 90 ? 1e4 : 0;
   w.workers.forEach(function (a) { var r = a.r; r.g.getWorldPosition(P0()); var dx = o.x - PO.x, dz = o.z - PO.z, d = Math.hypot(dx, dz); r.hf.visible = (folg ? d : PO.distanceTo(w.cam.position)) < nah || nah > 1e3; if (!r.hf.visible) return; if (!folg && (LOOP.last + a.box) % 3) return;
     var zurEule = d < 19 && folg; r.mode = zurEule ? r.gruss : r.ruhe; var ziel = r.fest || !zurEule ? (r.fest ? r.basis - r.hf.rotation.y : Math.sin(t * .13 + r.ph) * .3) : Math.max(-1.1, Math.min(1.1, angd(Math.atan2(dx, dz), r.hf.rotation.y))); turn(r.g, ziel, dt * 3); if (r.geige) geigen(r, t); if (d < 60 || !folg) animP(r, t, dt); });
   w.geher.forEach(function (g) { var a = wegPos(g, g.s), r = g.r, d = Math.hypot(o.x - a.x, o.z - a.z); g.s += dt * g.v; r.g.visible = d < nah; if (!r.g.visible) return; var b = wegPos(g, g.s + .6); r.g.position.set(a.x, 0, a.z); turn(r.g, Math.atan2(b.x - a.x, b.z - a.z), dt * 6); r.mode = 'walk'; if (d < 60 || !folg) animP(r, t, dt); });
