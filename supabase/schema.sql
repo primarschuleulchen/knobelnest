@@ -1,5 +1,5 @@
 -- =====================================================================
--- Knobelnest – Datenbank-Einrichtung (Version 31)
+-- Knobelnest – Datenbank-Einrichtung (Version 32)
 --
 -- So geht's: In Supabase links «SQL Editor» öffnen, «New query»,
 -- diesen ganzen Text einfügen und unten rechts auf «Run» klicken.
@@ -2326,5 +2326,49 @@ $$;
 
 revoke execute on function public.games_shop(), public.buy_game(uuid), public.admin_add_credits(uuid, int, text) from public, anon;
 grant execute on function public.games_shop(), public.buy_game(uuid), public.admin_add_credits(uuid, int, text) to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Version 32: Codewort-Antworten (Instagram)
+-- Kommentiert jemand ein Codewort unter einen Instagram-Beitrag, schickt die
+-- Edge Function «instagram-codewort» (supabase/functions/) automatisch eine Nachricht.
+-- Nur der Admin liest und schreibt (Seite codewort/index.html). Die Edge Function
+-- arbeitet mit dem Service-Schlüssel von Supabase (umgeht RLS, steht nicht im Code).
+-- Hat nichts mit Kinderdaten zu tun.
+-- ---------------------------------------------------------------------
+create table if not exists public.cw_daten (
+  doc        text primary key,          -- 'regeln' = {list:[…]}, 'stand' = Zähler der Varianten, 'status' = letzter Eingang
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.cw_log (
+  id         bigserial primary key,
+  at         timestamptz not null default now(),
+  comment_id text unique,
+  von        text,
+  kommentar  text,
+  code       text,
+  status     text,                     -- ok, fol (wartet aufs Folgen), fehler
+  info       text
+);
+create table if not exists public.cw_warten (
+  igsid text primary key,              -- wer den Knopf «Ich folge dir» bekommen hat
+  regel text,
+  at    timestamptz not null default now()
+);
+alter table public.cw_daten enable row level security;
+alter table public.cw_log enable row level security;
+alter table public.cw_warten enable row level security;
+revoke all on public.cw_daten, public.cw_log, public.cw_warten from anon;
+revoke all on public.cw_warten from authenticated;
+grant select, insert, update, delete on public.cw_daten to authenticated;
+grant select, delete on public.cw_log to authenticated;
+drop policy if exists cw_daten_admin on public.cw_daten;
+create policy cw_daten_admin on public.cw_daten for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists cw_log_admin on public.cw_log;
+create policy cw_log_admin on public.cw_log for select to authenticated using (public.is_admin());
+drop policy if exists cw_log_admin_del on public.cw_log;
+create policy cw_log_admin_del on public.cw_log for delete to authenticated using (public.is_admin());
+-- cw_warten: keine Regel = nur die Edge Function
 
 -- Fertig.
